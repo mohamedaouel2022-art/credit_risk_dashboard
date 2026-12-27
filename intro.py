@@ -93,15 +93,21 @@ const id=setInterval(()=>{
   g.innerHTML=`<style>
 #cr-guide{position:fixed;left:14px;top:58px;z-index:999990;display:none;align-items:center;gap:8px;border:0;background:none;padding:0;cursor:pointer;animation:cr-bob 1.6s ease-in-out infinite}
 #cr-guide b{background:#13427A;color:#fff;border-radius:14px;padding:6px 12px;font:600 13px Inter,sans-serif;white-space:nowrap}
-#cr-guide .arm{transform-origin:14px 30px;animation:cr-wave 1.1s ease-in-out infinite}
+#cr-guide .arm{transform-origin:18px 49px;animation:cr-wave 1.1s ease-in-out infinite}
 @keyframes cr-bob{50%{transform:translateY(-7px)}}
-@keyframes cr-wave{50%{transform:rotate(18deg)}}
+@keyframes cr-wave{50%{transform:rotate(14deg)}}
 @media (prefers-reduced-motion:reduce){#cr-guide,#cr-guide .arm{animation:none}}
-</style><svg width="46" height="52" viewBox="0 0 46 52" aria-hidden="true">
-<path class="arm" d="M14 30L4 14" stroke="#00A88F" stroke-width="5" stroke-linecap="round"/>
-<rect x="12" y="28" width="24" height="20" rx="9" fill="#13427A"/><circle cx="24" cy="18" r="13" fill="#0B2545"/>
-<circle cx="19" cy="17" r="2.6" fill="#5fe1cd"/><circle cx="29" cy="17" r="2.6" fill="#5fe1cd"/>
-<path d="M19 23q5 4 10 0" stroke="#5fe1cd" stroke-width="2" fill="none"/><circle cx="24" cy="3" r="2.5" fill="#F5B400"/></svg><b>Click here</b>`;
+</style><svg width="64" height="76" viewBox="0 0 64 76" aria-hidden="true"><defs>
+<radialGradient id="cr-w" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#e6edf6"/><stop offset="1" stop-color="#a9b9d0"/></radialGradient>
+<linearGradient id="cr-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a63"/><stop offset="1" stop-color="#050d1c"/></linearGradient></defs>
+<ellipse cx="32" cy="73" rx="15" ry="2.5" fill="#0B2545" opacity=".15"/>
+<g class="arm"><path d="M18 49Q8 47 8 37" stroke="#0B2545" stroke-width="3" fill="none"/><circle cx="8" cy="34" r="6" fill="url(#cr-w)"/></g>
+<path d="M46 49q9 3 9 11" stroke="#0B2545" stroke-width="3" fill="none"/><circle cx="55" cy="62" r="5" fill="url(#cr-w)"/>
+<path d="M17 46h30q0 22-15 22T17 46z" fill="url(#cr-w)"/><circle cx="32" cy="55" r="3.5" fill="#00A88F"/>
+<rect x="8" y="10" width="48" height="36" rx="17" fill="url(#cr-w)"/><rect x="14" y="17" width="36" height="22" rx="10" fill="url(#cr-v)"/>
+<path d="M19 22q6-4 16-3" stroke="#fff" stroke-width="1.5" opacity=".35" fill="none" stroke-linecap="round"/>
+<path d="M22 28q3-5 6 0M36 28q3-5 6 0M28 33q4 3 8 0" stroke="#6ff0ff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="M32 10V5" stroke="#0B2545" stroke-width="2"/><circle cx="32" cy="4" r="3.5" fill="#F5B400"/></svg><b>Click here</b>`;
   g.id='cr-guide'; document.body.appendChild(g);
   const find=()=>document.querySelector('[data-testid="stExpandSidebarButton"],[data-testid="stSidebarCollapsedControl"] button,[data-testid="collapsedControl"] button');
   g.onclick=()=>{const b=find(); b && b.click();};
