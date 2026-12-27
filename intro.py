@@ -91,9 +91,10 @@ const id=setInterval(()=>{
 (function guide(){
   const g=document.createElement('button'); g.type='button'; g.setAttribute('aria-label','Open the controls');
   g.innerHTML=`<style>
-#cr-guide{position:fixed;left:6px;top:56px;z-index:999990;display:none;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;animation:cr-bob 1.6s ease-in-out infinite}
-#cr-guide b{position:relative;margin:0;background:#fff;color:#0B2545;border:1px solid #C9D3E0;border-radius:12px;padding:6px 8px;font:600 11px/1.2 Inter,sans-serif;white-space:nowrap;box-shadow:0 6px 18px rgba(11,37,69,.16)}
-#cr-guide b::before{content:"";position:absolute;top:-6px;left:50%;width:10px;height:10px;margin-left:-6px;background:#fff;border-left:1px solid #C9D3E0;border-top:1px solid #C9D3E0;transform:rotate(45deg)}
+#cr-guide{position:fixed;left:6px;top:86px;z-index:999990;display:none;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;animation:cr-bob 1.6s ease-in-out infinite}
+#cr-guide b{position:absolute;left:50px;top:-28px;background:#fff;color:#0B2545;border:2px solid #0B2545;border-radius:50%;padding:9px 14px;font:700 12px/1.2 Inter,sans-serif;white-space:nowrap}
+#cr-guide b::before,#cr-guide b::after{content:"";position:absolute;left:10px;top:calc(100% - 5px);border-style:solid;border-color:#0B2545 transparent transparent;border-width:14px 12px 0 0;transform:skewX(-20deg)}
+#cr-guide b::after{left:12px;top:calc(100% - 7px);border-top-color:#fff;border-width:12px 8px 0 0}
 #cr-guide .arm{transform-origin:18px 49px;animation:cr-wave 1.1s ease-in-out infinite}
 @keyframes cr-bob{50%{transform:translateY(-7px)}}
 @keyframes cr-wave{50%{transform:rotate(14deg)}}
