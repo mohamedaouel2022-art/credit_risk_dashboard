@@ -35,7 +35,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-st.set_page_config(page_title="Credit Risk Dashboard", layout="wide")
+st.set_page_config(page_title="Credit Risk Dashboard", layout="wide", initial_sidebar_state="expanded")
 
 from intro import show_intro
 show_intro()
