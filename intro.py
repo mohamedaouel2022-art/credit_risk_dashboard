@@ -92,7 +92,7 @@ const id=setInterval(()=>{
   const g=document.createElement('button'); g.type='button'; g.setAttribute('aria-label','Open the controls');
   g.innerHTML=`<style>
 #cr-guide{position:fixed;left:30px;top:44px;z-index:999990;display:none;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;animation:cr-bob 1.6s ease-in-out infinite}
-#cr-guide b{position:absolute;left:58px;top:2px;color:#0B2545;border-radius:18px;padding:10px 14px;font:700 12px/1.2 Inter,sans-serif;white-space:nowrap;background:radial-gradient(circle at 35% 20%,#fff 0%,#eef3f9 60%,#cfdaea 100%);box-shadow:inset 0 -3px 6px rgba(120,145,180,.28),inset 0 2px 3px #fff,0 6px 14px rgba(11,37,69,.16)}
+#cr-guide b{position:absolute;left:52px;top:8px;color:#0B2545;border-radius:16px;padding:8px 13px;font:700 12px/1.2 Inter,sans-serif;white-space:nowrap;background:radial-gradient(circle at 35% 20%,#fff 0%,#eef3f9 60%,#cfdaea 100%);border:1px solid #d7e1ee;box-shadow:inset 0 -3px 6px rgba(120,145,180,.22),inset 0 2px 3px #fff,0 6px 14px rgba(11,37,69,.14)}
 #cr-guide b::before{content:"";position:absolute;left:-3px;bottom:-4px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfdaea);box-shadow:0 3px 6px rgba(11,37,69,.14)}
 #cr-guide b::after{content:"";position:absolute;left:-8px;bottom:-11px;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c3d0e3);box-shadow:0 2px 4px rgba(11,37,69,.14)}
 #cr-guide .arm{transform-origin:18px 49px;animation:cr-wave 1.1s ease-in-out infinite}
@@ -103,13 +103,13 @@ const id=setInterval(()=>{
 <radialGradient id="cr-w" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#e6edf6"/><stop offset="1" stop-color="#a9b9d0"/></radialGradient>
 <linearGradient id="cr-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a63"/><stop offset="1" stop-color="#050d1c"/></linearGradient></defs>
 <ellipse cx="32" cy="73" rx="15" ry="2.5" fill="#0B2545" opacity=".15"/>
-<g class="arm"><path d="M18 50Q1 43 3 17" stroke="#0B2545" stroke-width="3" fill="none"/><path d="M3 13V1" stroke="#0B2545" stroke-width="6.5" stroke-linecap="round"/><path d="M3 13V1" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="3" cy="15" r="6" fill="url(#cr-w)"/></g>
+<g class="arm"><path d="M18 50Q2 45 5 22" stroke="#0B2545" stroke-width="3" fill="none"/><circle cx="6" cy="20" r="6.5" fill="url(#cr-w)"/><rect x="2.5" y="2" width="7" height="17" rx="3.5" fill="url(#cr-w)" stroke="#0B2545" stroke-width="1.2"/></g>
 <path d="M46 49q9 3 9 11" stroke="#0B2545" stroke-width="3" fill="none"/><circle cx="55" cy="62" r="5" fill="url(#cr-w)"/>
 <path d="M17 46h30q0 22-15 22T17 46z" fill="url(#cr-w)"/><circle cx="32" cy="55" r="3.5" fill="#00A88F"/>
 <rect x="8" y="10" width="48" height="36" rx="17" fill="url(#cr-w)"/><rect x="14" y="17" width="36" height="22" rx="10" fill="url(#cr-v)"/>
 <path d="M19 22q6-4 16-3" stroke="#fff" stroke-width="1.5" opacity=".35" fill="none" stroke-linecap="round"/>
 <path d="M22 28q3-5 6 0M36 28q3-5 6 0M28 33q4 3 8 0" stroke="#6ff0ff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-<path d="M32 10V5" stroke="#0B2545" stroke-width="2"/><circle cx="32" cy="4" r="3.5" fill="#F5B400"/></svg><b>Click here</b>`;
+<path d="M32 10V5" stroke="#0B2545" stroke-width="2"/><circle cx="32" cy="4" r="3.5" fill="#00A88F"/></svg><b>Click here</b>`;
   g.id='cr-guide'; document.body.appendChild(g);
   const find=()=>document.querySelector('[data-testid="stExpandSidebarButton"],[data-testid="stSidebarCollapsedControl"] button,[data-testid="collapsedControl"] button');
   g.onclick=()=>{const b=find(); b && b.click();};
