@@ -12,6 +12,7 @@ How the file is organised (read it top to bottom):
 """
 import io
 import os
+import time
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -35,6 +36,18 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 st.set_page_config(page_title="Credit Risk Dashboard", layout="wide")
+
+from intro import show_intro
+show_intro()
+
+# Intro animation, shown once per session
+if "intro_done" not in st.session_state:
+    splash = st.empty()
+    with splash:
+        components.html((Path(__file__).parent / "intro.html").read_text(encoding="utf-8"), height=600)
+    time.sleep(4.8)
+    splash.empty()
+    st.session_state["intro_done"] = True
 
 THEMES = {
     "Classic Bank": dict(ink="#0B2545", muted="#5B6B82", deep="#13427A", mid="#13427A", a1="#00A88F", a2="#0B8F7B",
