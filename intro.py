@@ -1,7 +1,5 @@
-"""Opening screen: rotating Earth, loading bar and optional spoken welcome."""
-import base64
+"""Opening screen: rotating Earth and loading bar, matching the dashboard banner."""
 import json
-from pathlib import Path
 
 import streamlit.components.v1 as components
 
@@ -22,7 +20,7 @@ o.innerHTML = `<style>
 #cr-intro .bar{width:min(520px,80vw);height:3px;background:#C9D3E0;flex:none}
 #cr-intro .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#13427A,#00A88F)}
 #cr-intro .m{color:#5B6B82;font-size:.9rem;min-height:1.3em}
-</style><div class="bg"></div><canvas class="net"></canvas><canvas class="globe" width="680" height="680"></canvas><div class="n">CREDIT RISK</div><div class="s">Loan intelligence platform</div>
+</style><div class="bg"></div><canvas class="net"></canvas><canvas class="globe" width="680" height="680"></canvas><div class="n">CREDIT RISK DASHBOARD</div><div class="s">Default prediction, model comparison and loan acceptance strategy</div>
 <div class="bar"><i></i></div><div class="m" aria-live="polite"></div>`;
 document.body.appendChild(o);
 const c = o.querySelector('.globe').getContext('2d'), R = 190, C = 340, rad = Math.PI/180;
@@ -67,32 +65,8 @@ function line(a,b,max,rgb,al){const d=Math.hypot(a.x-b.x,a.y-b.y); if(d<max){n.s
 })();
 const bar=o.querySelector('.bar i'), msg=o.querySelector('.m');
 const steps=['Loading loan data','Preparing the risk models','Building the acceptance strategy','Your dashboard is ready'];
-const VOICE='__VOICE__';
-const audio=VOICE ? new Audio(VOICE) : null;
-const events=['pointerdown','keydown'];
-let total=9000, start=performance.now();
-function pickVoice(){
-  const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en'));
-  const byName=n=>vs.find(v=>v.name.toLowerCase().includes(n));
-  return byName('samantha')||byName('female')||byName('zira')||byName('susan')||byName('google us english')
-    ||vs.find(v=>/female/i.test(v.name))||vs[0];
-}
-function speak(){
-  if (audio) return audio.play();
-  if (!window.speechSynthesis) return;
-  const u=new SpeechSynthesisUtterance('Welcome to Credit Risk, your loan intelligence platform. Explore your data, compare the models, and decide with confidence.');
-  const v=pickVoice(); if (v) u.voice=v;
-  u.lang='en-US'; u.pitch=1.05; u.rate=.95; speechSynthesis.cancel(); speechSynthesis.speak(u);
-}
-// Browsers block sound until the visitor interacts, so retry on the first click or key.
-function retry(){events.forEach(e=>removeEventListener(e,retry)); start=performance.now(); speak();}
-function waitForTouch(){events.forEach(e=>addEventListener(e,retry)); total=Math.max(total,12000);}
-if (audio){ audio.onloadedmetadata=()=>{total=Math.max(6000,audio.duration*1000+600)}; }
-function begin(){ if (navigator.userActivation && !navigator.userActivation.hasBeenActive) waitForTouch(); else { const p=speak(); p && p.catch(waitForTouch); } }
-if (!audio && window.speechSynthesis && !speechSynthesis.getVoices().length){
-  speechSynthesis.onvoiceschanged=begin; setTimeout(begin,300);
-} else begin();
-function close(){events.forEach(e=>removeEventListener(e,retry)); clearInterval(id); o.style.opacity=0; setTimeout(()=>o.remove(),700);}
+let total=8000, start=performance.now();
+function close(){clearInterval(id); o.style.opacity=0; setTimeout(()=>o.remove(),700);}
 const id=setInterval(()=>{
   const f=Math.min((performance.now()-start)/total,1);
   bar.style.width=f*100+'%'; msg.textContent=steps[Math.min(3,Math.floor(f*4))];
@@ -129,20 +103,11 @@ const id=setInterval(()=>{
 """
 
 
-def _voice():
-    # Your own recording, placed next to this file.
-    for name, kind in (("voice.mp3", "audio/mpeg"), ("voice.m4a", "audio/mp4"), ("voice.wav", "audio/wav")):
-        f = Path(__file__).parent / name
-        if f.exists():
-            return f"data:{kind};base64," + base64.b64encode(f.read_bytes()).decode()
-    return ""
-
-
 def show_intro():
     # The script is placed in the main page so the overlay covers the whole app.
     components.html(
         "<script>const s=parent.document.createElement('script');"
-        "s.textContent=" + json.dumps(_JS.replace("__VOICE__", _voice())).replace("</", "<\\/") + ";"
+        "s.textContent=" + json.dumps(_JS).replace("</", "<\\/") + ";"
         "parent.document.body.appendChild(s);</script>",
         height=0,
     )
