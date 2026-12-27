@@ -88,6 +88,25 @@ const id=setInterval(()=>{
   bar.style.width=f*100+'%'; msg.textContent=steps[Math.min(3,Math.floor(f*4))];
   if (f===1) close();
 },50);
+(function guide(){
+  const g=document.createElement('button'); g.type='button'; g.setAttribute('aria-label','Open the controls');
+  g.innerHTML=`<style>
+#cr-guide{position:fixed;left:14px;top:58px;z-index:999990;display:none;align-items:center;gap:8px;border:0;background:none;padding:0;cursor:pointer;animation:cr-bob 1.6s ease-in-out infinite}
+#cr-guide b{background:#13427A;color:#fff;border-radius:14px;padding:6px 12px;font:600 13px Inter,sans-serif;white-space:nowrap}
+#cr-guide .arm{transform-origin:14px 30px;animation:cr-wave 1.1s ease-in-out infinite}
+@keyframes cr-bob{50%{transform:translateY(-7px)}}
+@keyframes cr-wave{50%{transform:rotate(18deg)}}
+@media (prefers-reduced-motion:reduce){#cr-guide,#cr-guide .arm{animation:none}}
+</style><svg width="46" height="52" viewBox="0 0 46 52" aria-hidden="true">
+<path class="arm" d="M14 30L4 14" stroke="#00A88F" stroke-width="5" stroke-linecap="round"/>
+<rect x="12" y="28" width="24" height="20" rx="9" fill="#13427A"/><circle cx="24" cy="18" r="13" fill="#0B2545"/>
+<circle cx="19" cy="17" r="2.6" fill="#5fe1cd"/><circle cx="29" cy="17" r="2.6" fill="#5fe1cd"/>
+<path d="M19 23q5 4 10 0" stroke="#5fe1cd" stroke-width="2" fill="none"/><circle cx="24" cy="3" r="2.5" fill="#F5B400"/></svg><b>Click here</b>`;
+  g.id='cr-guide'; document.body.appendChild(g);
+  const find=()=>document.querySelector('[data-testid="stExpandSidebarButton"],[data-testid="stSidebarCollapsedControl"] button,[data-testid="collapsedControl"] button');
+  g.onclick=()=>{const b=find(); b && b.click();};
+  setInterval(()=>{const b=find(); g.style.display = b && b.getClientRects().length && !document.getElementById('cr-intro') ? 'flex' : 'none';},300);
+})();
 })();
 """
 
