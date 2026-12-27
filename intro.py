@@ -103,7 +103,7 @@ const id=setInterval(()=>{
 <radialGradient id="cr-w" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#e6edf6"/><stop offset="1" stop-color="#a9b9d0"/></radialGradient>
 <linearGradient id="cr-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a63"/><stop offset="1" stop-color="#050d1c"/></linearGradient></defs>
 <ellipse cx="32" cy="73" rx="15" ry="2.5" fill="#0B2545" opacity=".15"/>
-<g class="arm"><path d="M18 50Q2 45 5 22" stroke="#0B2545" stroke-width="3" fill="none"/><circle cx="6" cy="20" r="6.5" fill="url(#cr-w)"/><rect x="2.5" y="2" width="7" height="17" rx="3.5" fill="url(#cr-w)" stroke="#0B2545" stroke-width="1.2"/></g>
+<g class="arm"><path d="M18 50Q2 45 6 18" stroke="#0B2545" stroke-width="3" fill="none"/><ellipse cx="7" cy="14" rx="7" ry="6.5" fill="url(#cr-w)" transform="rotate(-25 7 14)"/></g>
 <path d="M46 49q9 3 9 11" stroke="#0B2545" stroke-width="3" fill="none"/><circle cx="55" cy="62" r="5" fill="url(#cr-w)"/>
 <path d="M17 46h30q0 22-15 22T17 46z" fill="url(#cr-w)"/><circle cx="32" cy="55" r="3.5" fill="#00A88F"/>
 <rect x="8" y="10" width="48" height="36" rx="17" fill="url(#cr-w)"/><rect x="14" y="17" width="36" height="22" rx="10" fill="url(#cr-v)"/>
@@ -136,3 +136,4 @@ def show_intro():
         "parent.document.body.appendChild(s);</script>",
         height=0,
     )
+  
