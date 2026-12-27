@@ -91,8 +91,9 @@ const id=setInterval(()=>{
 (function guide(){
   const g=document.createElement('button'); g.type='button'; g.setAttribute('aria-label','Open the controls');
   g.innerHTML=`<style>
-#cr-guide{position:fixed;left:14px;top:58px;z-index:999990;display:none;align-items:center;gap:8px;border:0;background:none;padding:0;cursor:pointer;animation:cr-bob 1.6s ease-in-out infinite}
-#cr-guide b{background:#13427A;color:#fff;border-radius:14px;padding:6px 12px;font:600 13px Inter,sans-serif;white-space:nowrap}
+#cr-guide{position:fixed;left:6px;top:56px;z-index:999990;display:none;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;animation:cr-bob 1.6s ease-in-out infinite}
+#cr-guide b{position:relative;margin:0;background:#fff;color:#0B2545;border:1px solid #C9D3E0;border-radius:12px;padding:6px 8px;font:600 11px/1.2 Inter,sans-serif;white-space:nowrap;box-shadow:0 6px 18px rgba(11,37,69,.16)}
+#cr-guide b::before{content:"";position:absolute;top:-6px;left:50%;width:10px;height:10px;margin-left:-6px;background:#fff;border-left:1px solid #C9D3E0;border-top:1px solid #C9D3E0;transform:rotate(45deg)}
 #cr-guide .arm{transform-origin:18px 49px;animation:cr-wave 1.1s ease-in-out infinite}
 @keyframes cr-bob{50%{transform:translateY(-7px)}}
 @keyframes cr-wave{50%{transform:rotate(14deg)}}
