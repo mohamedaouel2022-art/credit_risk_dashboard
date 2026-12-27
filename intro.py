@@ -71,17 +71,27 @@ const VOICE='__VOICE__';
 const audio=VOICE ? new Audio(VOICE) : null;
 const events=['pointerdown','keydown'];
 let total=9000, start=performance.now();
+function pickVoice(){
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en'));
+  const byName=n=>vs.find(v=>v.name.toLowerCase().includes(n));
+  return byName('samantha')||byName('female')||byName('zira')||byName('susan')||byName('google us english')
+    ||vs.find(v=>/female/i.test(v.name))||vs[0];
+}
 function speak(){
   if (audio) return audio.play();
   if (!window.speechSynthesis) return;
   const u=new SpeechSynthesisUtterance('Welcome to Credit Risk, your loan intelligence platform. Explore your data, compare the models, and decide with confidence.');
-  u.lang='en-US'; u.rate=.95; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  const v=pickVoice(); if (v) u.voice=v;
+  u.lang='en-US'; u.pitch=1.05; u.rate=.95; speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
 // Browsers block sound until the visitor interacts, so retry on the first click or key.
 function retry(){events.forEach(e=>removeEventListener(e,retry)); start=performance.now(); speak();}
 function waitForTouch(){events.forEach(e=>addEventListener(e,retry)); total=Math.max(total,12000);}
 if (audio){ audio.onloadedmetadata=()=>{total=Math.max(6000,audio.duration*1000+600)}; }
-if (navigator.userActivation && !navigator.userActivation.hasBeenActive) waitForTouch(); else { const p=speak(); p && p.catch(waitForTouch); }
+function begin(){ if (navigator.userActivation && !navigator.userActivation.hasBeenActive) waitForTouch(); else { const p=speak(); p && p.catch(waitForTouch); } }
+if (!audio && window.speechSynthesis && !speechSynthesis.getVoices().length){
+  speechSynthesis.onvoiceschanged=begin; setTimeout(begin,300);
+} else begin();
 function close(){events.forEach(e=>removeEventListener(e,retry)); clearInterval(id); o.style.opacity=0; setTimeout(()=>o.remove(),700);}
 const id=setInterval(()=>{
   const f=Math.min((performance.now()-start)/total,1);
@@ -136,4 +146,3 @@ def show_intro():
         "parent.document.body.appendChild(s);</script>",
         height=0,
     )
-  
