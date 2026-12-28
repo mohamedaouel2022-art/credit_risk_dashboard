@@ -19,7 +19,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
-import streamlit.components.v1 as components
 
 try:
     import anthropic
@@ -216,6 +215,9 @@ TR = {  # key: (English, Français, العربية)
     "effects": ("Visual effects", "Effets visuels", "المؤثرات البصرية"),
     "reset": ("Reset and reload data", "Réinitialiser et recharger", "إعادة التعيين وتحميل البيانات"),
     "missing": ("This file is missing these columns: {cols}", "Il manque ces colonnes : {cols}", "ينقص هذا الملف الأعمدة التالية: {cols}"),
+    "bad_csv": ("This file could not be read as a CSV. Please check the format and try again.",
+                "Ce fichier n'a pas pu être lu comme un CSV. Vérifiez le format et réessayez.",
+                "تعذّرت قراءة هذا الملف كملف CSV. يُرجى التحقق من التنسيق والمحاولة مجددًا."),
     "cutoff": ("Default cutoff (reports and confusion)", "Seuil de défaut (rapports et confusion)", "عتبة التعثر (التقارير والالتباس)"),
     "cutoff_help": ("A loan is predicted as a default when its probability is above this value", "Un prêt est prédit en défaut lorsque sa probabilité dépasse cette valeur", "يُتوقَّع تعثر القرض عندما يتجاوز احتماله هذه القيمة"),
     "accept": ("Acceptance rate", "Taux d'acceptation", "معدل القبول"),
@@ -418,7 +420,9 @@ def clean_data(raw: pd.DataFrame) -> pd.DataFrame:
     """Same cleaning steps as the analysis script (chapter 1)."""
     df = raw.copy()
     df = df[~(df["person_emp_length"] > 60)]          # impossible employment lengths
+    df = df[~(df["person_emp_length"] < 0)]           # negative employment lengths (data entry errors)
     df = df[~(df["person_age"] > 100)]                # impossible ages
+    df = df[~(df["person_age"] < 18)]                 # below lending age
     df["person_emp_length"] = df["person_emp_length"].fillna(df["person_emp_length"].median())
     df = df.dropna(subset=["loan_int_rate"])          # drop rows with no interest rate
     return df.reset_index(drop=True)
@@ -485,16 +489,31 @@ if LI == 2:
 </style>""", unsafe_allow_html=True)
 st.sidebar.title(t("controls"))
 
+@st.cache_data(show_spinner=False)
+def load_default_csv(path: str, mtime: float) -> pd.DataFrame:
+    # mtime busts the cache if the file on disk is ever replaced.
+    return pd.read_csv(path)
+
+
+@st.cache_data(show_spinner=False)
+def load_uploaded_csv(file_bytes: bytes) -> pd.DataFrame:
+    return pd.read_csv(io.BytesIO(file_bytes))
+
+
 source = st.sidebar.radio(t("data_source"), ["orig", "up"], format_func=lambda k: t("src_" + k))
 uploaded = None
 if source == "up":
     uploaded = st.sidebar.file_uploader(t("csv_label"), type="csv",
                                         help=t("upload_help"))
 if uploaded is not None:
-    raw = pd.read_csv(uploaded)
+    try:
+        raw = load_uploaded_csv(uploaded.getvalue())
+    except Exception:
+        st.error(t("bad_csv"))
+        st.stop()
     data_label = t("lbl_up", name=uploaded.name)
 elif DEFAULT_CSV.exists():
-    raw = pd.read_csv(DEFAULT_CSV)
+    raw = load_default_csv(str(DEFAULT_CSV), DEFAULT_CSV.stat().st_mtime)
     data_label = t("lbl_orig")
 else:
     st.title("Credit Risk Dashboard")
@@ -1115,6 +1134,7 @@ FX_JS = r"""
   if (P.document.getElementById('fx-boot')) return;
   function effects() {
     var d = document, W = window;
+    if (!d.body) { W.requestAnimationFrame(effects); return; }  // wait for <body> to exist
     var on = function () { return !W.__fxOff; };
     function meta(n, c) { var m = d.createElement('meta'); m.name = n; m.content = c; d.head.appendChild(m); }
     meta('theme-color', '#0B2545'); meta('mobile-web-app-capable', 'yes');
@@ -1179,6 +1199,44 @@ FX_JS = r"""
     new MutationObserver(function () { if (!sched) { sched = true; requestAnimationFrame(function () { sched = false; scan(); }); } })
       .observe(d.body, { childList: true, subtree: true, characterData: true });
     scan();
+    // small flying dot-bird that trails the cursor
+    (function () {
+      var reduced = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var touch = 'ontouchstart' in W || W.innerWidth < 768;
+      if (reduced || touch) return;
+      var bird = d.createElement('canvas'); bird.id = 'fx-bird'; bird.width = 140; bird.height = 140;
+      bird.style.cssText = 'position:fixed;left:0;top:0;width:56px;height:56px;pointer-events:none;z-index:999985';
+      d.body.appendChild(bird);
+      var bctx = bird.getContext('2d');
+      var bx = W.innerWidth / 2, by = W.innerHeight / 2, lastX = bx, flap = 0;
+      function fdot(x, y, r) { bctx.beginPath(); bctx.arc(x, y, r, 0, 6.283); bctx.fillStyle = 'rgba(0,168,143,.95)'; bctx.fill(); }
+      (function fly(ts) {
+        bird.style.display = on() ? 'block' : 'none';
+        if (on()) {
+          var dx = (mouse.x - 46) - bx, dy = (mouse.y - 96) - by;
+          bx += dx * 0.06; by += dy * 0.06;
+          var dir = (mouse.x - lastX) >= 0 ? 1 : -1; lastX = mouse.x;
+          bird.style.transform = 'translate(' + (bx - 70) + 'px,' + (by - 70 - Math.sin((ts || 0) / 260) * 5) + 'px)';
+          flap += 0.28;
+          bctx.clearRect(0, 0, 140, 140);
+          bctx.save(); bctx.translate(70, 70); bctx.scale(dir, 1);
+          bctx.shadowColor = 'rgba(0,168,143,.9)'; bctx.shadowBlur = 5;
+          var lift = Math.sin(flap) * 7;
+          // body + head + tail
+          [-11, -7, -3, 1, 5].forEach(function (y) { fdot(0, y, 2.6); });
+          fdot(2, -14, 3); fdot(-1, 8, 2);
+          // two wings, swept back, flapping together
+          for (var i = 0; i <= 9; i++) {
+            var t = i / 9, sweep = Math.pow(t, 0.8);
+            var x = -5 - 24 * sweep, y = -2 + 12 * t + lift * (0.35 + 0.65 * t);
+            fdot(x, y, 2.6 - t * 1.4);
+            fdot(x * 0.55, y - 3, 2.2 - t * 1.1);  // inner wing row for density
+          }
+          bctx.restore();
+        }
+        W.requestAnimationFrame(fly);
+      })();
+    })();
     // particle network
     if (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if ('ontouchstart' in W || W.innerWidth < 768) return;
@@ -1213,4 +1271,4 @@ FX_JS = r"""
 })();
 </script>
 """
-components.html(FX_JS.replace("__FXOFF__", "false" if fx_on else "true"), height=0)
+st.iframe(FX_JS.replace("__FXOFF__", "false" if fx_on else "true"), height="content")
