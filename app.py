@@ -1199,44 +1199,6 @@ FX_JS = r"""
     new MutationObserver(function () { if (!sched) { sched = true; requestAnimationFrame(function () { sched = false; scan(); }); } })
       .observe(d.body, { childList: true, subtree: true, characterData: true });
     scan();
-    // small flying dot-bird that trails the cursor
-    (function () {
-      var reduced = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var touch = 'ontouchstart' in W || W.innerWidth < 768;
-      if (reduced || touch) return;
-      var bird = d.createElement('canvas'); bird.id = 'fx-bird'; bird.width = 140; bird.height = 140;
-      bird.style.cssText = 'position:fixed;left:0;top:0;width:56px;height:56px;pointer-events:none;z-index:999985';
-      d.body.appendChild(bird);
-      var bctx = bird.getContext('2d');
-      var bx = W.innerWidth / 2, by = W.innerHeight / 2, lastX = bx, flap = 0;
-      function fdot(x, y, r) { bctx.beginPath(); bctx.arc(x, y, r, 0, 6.283); bctx.fillStyle = 'rgba(0,168,143,.95)'; bctx.fill(); }
-      (function fly(ts) {
-        bird.style.display = on() ? 'block' : 'none';
-        if (on()) {
-          var dx = (mouse.x - 46) - bx, dy = (mouse.y - 96) - by;
-          bx += dx * 0.06; by += dy * 0.06;
-          var dir = (mouse.x - lastX) >= 0 ? 1 : -1; lastX = mouse.x;
-          bird.style.transform = 'translate(' + (bx - 70) + 'px,' + (by - 70 - Math.sin((ts || 0) / 260) * 5) + 'px)';
-          flap += 0.28;
-          bctx.clearRect(0, 0, 140, 140);
-          bctx.save(); bctx.translate(70, 70); bctx.scale(dir, 1);
-          bctx.shadowColor = 'rgba(0,168,143,.9)'; bctx.shadowBlur = 5;
-          var lift = Math.sin(flap) * 7;
-          // body + head + tail
-          [-11, -7, -3, 1, 5].forEach(function (y) { fdot(0, y, 2.6); });
-          fdot(2, -14, 3); fdot(-1, 8, 2);
-          // two wings, swept back, flapping together
-          for (var i = 0; i <= 9; i++) {
-            var t = i / 9, sweep = Math.pow(t, 0.8);
-            var x = -5 - 24 * sweep, y = -2 + 12 * t + lift * (0.35 + 0.65 * t);
-            fdot(x, y, 2.6 - t * 1.4);
-            fdot(x * 0.55, y - 3, 2.2 - t * 1.1);  // inner wing row for density
-          }
-          bctx.restore();
-        }
-        W.requestAnimationFrame(fly);
-      })();
-    })();
     // particle network
     if (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if ('ontouchstart' in W || W.innerWidth < 768) return;
