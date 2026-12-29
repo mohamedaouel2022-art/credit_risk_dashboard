@@ -812,7 +812,7 @@ with tab_strategy:
     b0, b1 = stress_numbers(gbt_probs), stress_numbers(probs_s)
     for label, base_v, stress_v, fmt, inv in [(t("bad_rate"), b0[0], b1[0], "{:.1%}", True), (t("est_value"), b0[1], b1[1], "${:,.0f}", False),
                                               (t("exp_loss"), b0[2], b1[2], "${:,.0f}", True)]:
-        a, b, c = st.columns(3)
+        a, b = st.columns(2)
         a.metric(f"{label} - {t('base')}", fmt.format(base_v))
         b.metric(f"{label} - {t('stressed')}", fmt.format(stress_v), delta=fmt.format(stress_v - base_v).replace("$-", "-$"),
                  delta_color="inverse" if inv else "normal")
@@ -833,13 +833,15 @@ with tab_strategy:
     st.subheader(t("scen_title"))
     st.session_state.setdefault("scen", [])
     s1, s2 = st.columns(2)
-    if s1.button(t("scen_save")):
-        st.session_state["scen"].append({t("accept"): accept_rate, t("lgd"): lgd, t("threshold"): chosen["Threshold"],
-                                         t("bad_rate"): chosen["Bad Rate"], t("est_value"): chosen["Estimated Value"], t("exp_loss_acc"): expected_loss})
-    if s2.button(t("scen_clear")):
-        st.session_state["scen"] = []
+    with s1:
+        if st.button(t("scen_save"), key="save_scenario", use_container_width=True):
+            st.session_state["scen"].append({t("accept"): accept_rate, t("lgd"): lgd, t("threshold"): chosen["Threshold"],
+                                             t("bad_rate"): chosen["Bad Rate"], t("est_value"): chosen["Estimated Value"], t("exp_loss_acc"): expected_loss})
+    with s2:
+        if st.button(t("scen_clear"), key="clear_scenarios", use_container_width=True):
+            st.session_state["scen"] = []
     if st.session_state["scen"]:
-        st.dataframe(pd.DataFrame(st.session_state["scen"]), width="stretch")
+        st.dataframe(pd.DataFrame(st.session_state["scen"]), width="stretch", hide_index=True)
     try:
         st.download_button(t("pdf"), make_pdf(), file_name="credit_risk_report.pdf", mime="application/pdf")
     except Exception as e:
