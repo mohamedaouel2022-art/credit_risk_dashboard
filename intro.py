@@ -55,7 +55,7 @@ _JS = r"""
         pointer-events:none;
     }
 
-    #cr-intro > *:not(.bg):not(.net) {
+    #cr-intro > *:not(.bg):not(.net):not(.grain) {
         position:relative;
         z-index:2;
     }
@@ -191,10 +191,10 @@ _JS = r"""
     #cr-intro .enter:hover {background:linear-gradient(120deg,#0B2545,#0B8F7B)}
 
     /* film grain */
-    #cr-intro::after {content:"";position:absolute;inset:-50%;z-index:3;pointer-events:none;opacity:.13;mix-blend-mode:multiply;
-        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-        animation:cr-grain .8s steps(6) infinite}
-    @keyframes cr-grain {0%,100%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-2%,-3%)}80%{transform:translate(5%,2%)}}
+    #cr-intro > .grain {position:absolute;inset:-200px;z-index:3;pointer-events:none;opacity:.18;animation:cr-grain .5s steps(5) infinite}
+    @keyframes cr-grain {0%,100%{transform:translate(0,0)}20%{transform:translate(-70px,40px)}40%{transform:translate(50px,-90px)}60%{transform:translate(-30px,-50px)}80%{transform:translate(90px,30px)}}
+    #cr-curtain {position:fixed;inset:0;z-index:2147483647;display:flex;pointer-events:none}
+    #cr-curtain i {flex:1;margin-right:-1px;transform:translateY(101%)}
     /* pieces arrive one after another */
     @keyframes cr-in {from{opacity:0;transform:translateY(26px) scale(.96);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
     #cr-intro .globe,#cr-intro .n,#cr-intro .s,#cr-intro .ticker,#cr-intro .bar,#cr-intro .m,#cr-intro .enter {animation:cr-in .9s cubic-bezier(.2,.8,.2,1) backwards}
@@ -207,13 +207,6 @@ _JS = r"""
         background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:cr-shine 2.8s ease-in-out 2s infinite}
     @keyframes cr-pulse {0%{box-shadow:0 0 0 0 rgba(0,168,143,.45)}70%,100%{box-shadow:0 0 0 14px rgba(0,168,143,0)}}
     @keyframes cr-shine {45%,100%{left:120%}}
-    /* entering: the dashboard opens through a growing circle */
-    @property --cr-hole {syntax:"<length>";inherits:false;initial-value:0px}
-    #cr-intro.leaving {pointer-events:none;-webkit-mask-image:radial-gradient(circle at 50% 80%,transparent var(--cr-hole),#000 calc(var(--cr-hole) + 120px));
-        mask-image:radial-gradient(circle at 50% 80%,transparent var(--cr-hole),#000 calc(var(--cr-hole) + 120px));animation:cr-open 1.2s cubic-bezier(.65,0,.35,1) forwards}
-    @keyframes cr-open {to{--cr-hole:110vmax}}
-    #cr-intro.leaving > .globe,#cr-intro.leaving > .n {transition:transform 1.2s ease,filter 1.2s ease;transform:scale(1.15);filter:blur(6px)}
-
     @media(max-width:600px) {
         #cr-intro {gap:13px;padding:18px}
         #cr-intro .ticker {width:92vw}
@@ -229,7 +222,7 @@ _JS = r"""
     @media(prefers-reduced-motion:reduce) {
         #cr-intro .bg,
         #cr-intro .ticker-track,
-        #cr-intro::after,
+        #cr-intro > .grain,
         #cr-intro > *,
         #cr-intro .enter,
         #cr-intro .enter::after {animation:none}
@@ -237,6 +230,7 @@ _JS = r"""
     </style>
 
     <div class="bg"></div>
+    <div class="grain"></div>
     <canvas class="net"></canvas>
     <canvas class="globe" width="680" height="680"></canvas>
 
@@ -275,6 +269,19 @@ _JS = r"""
     `;
 
     document.body.appendChild(o);
+
+    // Noise tile drawn in the browser, so it looks the same everywhere
+    const tile=document.createElement("canvas");
+    tile.width=tile.height=200;
+    const tc=tile.getContext("2d"), px=tc.createImageData(200,200);
+    for(let i=0;i<px.data.length;i+=4) {
+        px.data[i]=px.data[i+1]=px.data[i+2]=Math.random()*255;
+        px.data[i+3]=255;
+    }
+    tc.putImageData(px,0,0);
+    const grain=o.querySelector(".grain");
+    grain.style.backgroundImage="url("+tile.toDataURL()+")";
+    grain.style.mixBlendMode="multiply";
 
     // EARTH GLOBE
     const canvas = o.querySelector(".globe");
@@ -467,13 +474,36 @@ _JS = r"""
         closed=true;
 
         clearInterval(timer);
-        if(reduced) o.style.opacity="0";
-        else o.classList.add("leaving");
-
-        setTimeout(()=>{
+        if(reduced) {
             o.remove();
             window.__crIntro=false;
-        },reduced ? 700 : 1250);
+            return;
+        }
+
+        // Columns rise one by one, cover the intro, then lift to show the dashboard
+        const curtain=document.createElement("div");
+        curtain.id="cr-curtain";
+        const colors=["#0B2545","#0E305A","#13427A","#0F5F80","#0B7B7F","#00A88F"];
+        colors.forEach(color=>{
+            const strip=document.createElement("i");
+            strip.style.background=color;
+            curtain.appendChild(strip);
+        });
+        o.appendChild(curtain);
+        document.body.appendChild(curtain);
+
+        const sweep=(from,to)=>[...curtain.children].map((strip,i)=>strip.animate(
+            [{transform:from},{transform:to}],
+            {duration:600,delay:i*90,easing:"cubic-bezier(.7,0,.2,1)",fill:"both"}
+        ).finished);
+
+        Promise.all(sweep("translateY(101%)","translateY(0)")).then(()=>{
+            o.remove();
+            return Promise.all(sweep("translateY(0)","translateY(-101%)"));
+        }).then(()=>{
+            curtain.remove();
+            window.__crIntro=false;
+        });
     }
 
     const timer=setInterval(()=>{
