@@ -55,7 +55,7 @@ _JS = r"""
         pointer-events:none;
     }
 
-    #cr-intro > *:not(.bg):not(.net):not(.grain) {
+    #cr-intro > *:not(.bg):not(.net) {
         position:relative;
         z-index:2;
     }
@@ -190,9 +190,6 @@ _JS = r"""
     #cr-intro .enter {border:0;border-radius:12px;color:#fff;font-size:14px;letter-spacing:.02em;padding:12px 30px;background:linear-gradient(120deg,#13427A,#00A88F);box-shadow:0 8px 22px rgba(11,37,69,.22)}
     #cr-intro .enter:hover {background:linear-gradient(120deg,#0B2545,#0B8F7B)}
 
-    /* film grain */
-    #cr-intro > .grain {position:absolute;inset:-200px;z-index:3;pointer-events:none;opacity:.18;animation:cr-grain .5s steps(5) infinite}
-    @keyframes cr-grain {0%,100%{transform:translate(0,0)}20%{transform:translate(-70px,40px)}40%{transform:translate(50px,-90px)}60%{transform:translate(-30px,-50px)}80%{transform:translate(90px,30px)}}
     #cr-curtain {position:fixed;inset:0;z-index:2147483647;display:flex;pointer-events:none}
     #cr-curtain i {flex:1;margin-right:-1px;transform:translateY(101%)}
     /* pieces arrive one after another */
@@ -230,7 +227,6 @@ _JS = r"""
     @media(prefers-reduced-motion:reduce) {
         #cr-intro .bg,
         #cr-intro .ticker-track,
-        #cr-intro > .grain,
         #cr-intro > *,
         #cr-intro .enter,
         #cr-intro .enter::after {animation:none}
@@ -238,7 +234,6 @@ _JS = r"""
     </style>
 
     <div class="bg"></div>
-    <div class="grain"></div>
     <canvas class="net"></canvas>
     <canvas class="globe" width="680" height="680"></canvas>
 
@@ -277,19 +272,6 @@ _JS = r"""
     `;
 
     document.body.appendChild(o);
-
-    // Noise tile drawn in the browser, so it looks the same everywhere
-    const tile=document.createElement("canvas");
-    tile.width=tile.height=200;
-    const tc=tile.getContext("2d"), px=tc.createImageData(200,200);
-    for(let i=0;i<px.data.length;i+=4) {
-        px.data[i]=px.data[i+1]=px.data[i+2]=Math.random()*255;
-        px.data[i+3]=255;
-    }
-    tc.putImageData(px,0,0);
-    const grain=o.querySelector(".grain");
-    grain.style.backgroundImage="url("+tile.toDataURL()+")";
-    grain.style.mixBlendMode="multiply";
 
     // EARTH GLOBE
     const canvas = o.querySelector(".globe");
@@ -500,14 +482,18 @@ _JS = r"""
         o.appendChild(curtain);
         document.body.appendChild(curtain);
 
-        const sweep=(from,to)=>[...curtain.children].map((strip,i)=>strip.animate(
-            [{transform:from},{transform:to}],
-            {duration:600,delay:i*90,easing:"cubic-bezier(.7,0,.2,1)",fill:"both"}
-        ).finished);
+        const play=(frames,wait)=>Promise.all([...curtain.children].map((strip,i)=>strip.animate(
+            frames,
+            {duration:600,delay:wait+i*90,easing:"cubic-bezier(.7,0,.2,1)",fill:"both"}
+        ).finished));
 
-        Promise.all(sweep("translateY(101%)","translateY(0)")).then(()=>{
+        play([{transform:"translateY(101%)"},{transform:"translateY(0)"}],0).then(()=>{
             o.remove();
-            return Promise.all(sweep("translateY(0)","translateY(-101%)"));
+            // hold for half a second, then each column drifts up and fades
+            return play([
+                {transform:"translateY(0)",opacity:1},
+                {transform:"translateY(-12%)",opacity:0}
+            ],500);
         }).then(()=>{
             curtain.remove();
             window.__crIntro=false;
