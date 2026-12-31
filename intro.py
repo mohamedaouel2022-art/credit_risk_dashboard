@@ -190,6 +190,30 @@ _JS = r"""
     #cr-intro .enter {border:0;border-radius:12px;color:#fff;font-size:14px;letter-spacing:.02em;padding:12px 30px;background:linear-gradient(120deg,#13427A,#00A88F);box-shadow:0 8px 22px rgba(11,37,69,.22)}
     #cr-intro .enter:hover {background:linear-gradient(120deg,#0B2545,#0B8F7B)}
 
+    /* film grain */
+    #cr-intro::after {content:"";position:absolute;inset:-50%;z-index:3;pointer-events:none;opacity:.13;mix-blend-mode:multiply;
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        animation:cr-grain .8s steps(6) infinite}
+    @keyframes cr-grain {0%,100%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-2%,-3%)}80%{transform:translate(5%,2%)}}
+    /* pieces arrive one after another */
+    @keyframes cr-in {from{opacity:0;transform:translateY(26px) scale(.96);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+    #cr-intro .globe,#cr-intro .n,#cr-intro .s,#cr-intro .ticker,#cr-intro .bar,#cr-intro .m,#cr-intro .enter {animation:cr-in .9s cubic-bezier(.2,.8,.2,1) backwards}
+    #cr-intro .n {animation-delay:.25s}
+    #cr-intro .s {animation-delay:.45s}
+    #cr-intro .ticker {animation-delay:.65s}
+    #cr-intro .bar,#cr-intro .m {animation-delay:.85s}
+    #cr-intro .enter {position:relative;overflow:hidden;min-width:170px;animation:cr-in .9s cubic-bezier(.2,.8,.2,1) 1.05s backwards,cr-pulse 2.2s ease-out 2s infinite}
+    #cr-intro .enter::after {content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;transform:skewX(-20deg);
+        background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:cr-shine 2.8s ease-in-out 2s infinite}
+    @keyframes cr-pulse {0%{box-shadow:0 0 0 0 rgba(0,168,143,.45)}70%,100%{box-shadow:0 0 0 14px rgba(0,168,143,0)}}
+    @keyframes cr-shine {45%,100%{left:120%}}
+    /* entering: the dashboard opens through a growing circle */
+    @property --cr-hole {syntax:"<length>";inherits:false;initial-value:0px}
+    #cr-intro.leaving {pointer-events:none;-webkit-mask-image:radial-gradient(circle at 50% 80%,transparent var(--cr-hole),#000 calc(var(--cr-hole) + 120px));
+        mask-image:radial-gradient(circle at 50% 80%,transparent var(--cr-hole),#000 calc(var(--cr-hole) + 120px));animation:cr-open 1.2s cubic-bezier(.65,0,.35,1) forwards}
+    @keyframes cr-open {to{--cr-hole:110vmax}}
+    #cr-intro.leaving > .globe,#cr-intro.leaving > .n {transition:transform 1.2s ease,filter 1.2s ease;transform:scale(1.15);filter:blur(6px)}
+
     @media(max-width:600px) {
         #cr-intro {gap:13px;padding:18px}
         #cr-intro .ticker {width:92vw}
@@ -204,7 +228,11 @@ _JS = r"""
 
     @media(prefers-reduced-motion:reduce) {
         #cr-intro .bg,
-        #cr-intro .ticker-track {animation:none}
+        #cr-intro .ticker-track,
+        #cr-intro::after,
+        #cr-intro > *,
+        #cr-intro .enter,
+        #cr-intro .enter::after {animation:none}
     }
     </style>
 
@@ -243,7 +271,7 @@ _JS = r"""
 
     <div class="bar"><i></i></div>
     <div class="m">Initializing dashboard...</div>
-    <button class="enter">Open dashboard</button>
+    <button class="enter">Enter</button>
     `;
 
     document.body.appendChild(o);
@@ -439,12 +467,13 @@ _JS = r"""
         closed=true;
 
         clearInterval(timer);
-        o.style.opacity="0";
+        if(reduced) o.style.opacity="0";
+        else o.classList.add("leaving");
 
         setTimeout(()=>{
             o.remove();
             window.__crIntro=false;
-        },700);
+        },reduced ? 700 : 1250);
     }
 
     const timer=setInterval(()=>{
