@@ -84,7 +84,7 @@ header[data-testid="stHeader"] { background: transparent; }
   font-size: clamp(1.15rem, 1.9vw, 1.9rem) !important; }
 [data-testid="stMetric"] { overflow: visible; }
 .stTabs [role="tablist"] { gap: 6px; background: @card@; backdrop-filter: blur(12px); padding: 6px; border-radius: 999px; box-shadow: 0 4px 18px @glow@; }
-.stTabs [data-testid="stTab"] { border-radius: 999px; transition: background .25s ease, color .25s ease, box-shadow .25s ease; outline: none; padding: 10px 14px; flex: 1 1 0; min-width: 0; justify-content: center; font-weight: 600; font-size: 1rem; }
+.stTabs [data-testid="stTab"] { border-radius: 999px; transition: background .25s ease, color .25s ease, box-shadow .25s ease; outline: none; padding: 10px 14px; flex: 1 0 auto; justify-content: center; font-weight: 600; font-size: .95rem; }
 .stTabs [aria-selected="true"] { background: @hero@; border-radius: 999px; box-shadow: 0 4px 14px @glow@; }
 .stTabs [aria-selected="false"]:hover { background: @line@; }
 .stTabs .react-aria-SelectionIndicator { display: none !important; height: 0 !important; background: transparent !important; }
@@ -306,6 +306,21 @@ TR = {  # key: (English, Français, العربية)
     "footer": ("Designed &amp; developed by", "Conçu &amp; développé par", "تصميم وتطوير"),
 }
 TR.update({
+    "tab_pricing": ("Pricing & RAROC", "Tarification & RAROC", "التسعير وRAROC"),
+    "funding": ("Funding cost (%)", "Coût des ressources (%)", "تكلفة التمويل (%)"),
+    "opcost": ("Operating cost (%)", "Coût opératoire (%)", "تكلفة التشغيل (%)"),
+    "capital": ("Capital held (% of loan)", "Fonds propres (% du prêt)", "رأس المال (% من القرض)"),
+    "hurdle": ("Target return on capital (%)", "Rendement cible des fonds propres (%)", "العائد المستهدف على رأس المال (%)"),
+    "p_port": ("Accepted portfolio", "Portefeuille accepté", "المحفظة المقبولة"),
+    "p_profit": ("Yearly risk-adjusted profit", "Profit annuel ajusté au risque", "الربح السنوي المعدّل بالمخاطر"),
+    "p_under": ("Underpriced loans", "Prêts sous-tarifés", "قروض مسعّرة بأقل من اللازم"),
+    "p_min": ("Minimum rate", "Taux minimal", "أدنى سعر فائدة"),
+    "p_offer": ("Offered rate", "Taux proposé", "السعر المعروض"),
+    "p_loan": ("Last scored loan", "Dernier prêt évalué", "آخر قرض تم تقييمه"),
+    "p_first": ("Score a loan in the Score a loan tab to price it here.", "Évaluez un prêt dans l'onglet d'évaluation pour le tarifer ici.", "قيّم قرضًا في خانة تقييم قرض لتسعيره هنا."),
+    "p_note": ("One-year simplification: the default probability is treated as annual. Minimum rate = funding + operating cost + PD × LGD + capital × target return.",
+               "Simplification sur un an : la probabilité de défaut est considérée annuelle. Taux minimal = ressources + coût opératoire + PD × LGD + fonds propres × rendement cible.",
+               "تبسيط لسنة واحدة: يُعتبر احتمال التعثر سنويًا. أدنى سعر = التمويل + التشغيل + PD × LGD + رأس المال × العائد المستهدف."),
     "tab_analytics": ("Analytics", "Analyses", "التحليلات"),
     "confusion": ("Confusion matrices", "Matrices de confusion", "مصفوفات الالتباس"),
     "actual": ("Actual", "Réel", "الفعلي"), "predicted": ("Predicted", "Prédit", "المتوقع"),
@@ -597,8 +612,8 @@ st.markdown(f"""
 <p>{t('subtitle')}</p></div>
 """, unsafe_allow_html=True)
 
-tab_data, tab_models, tab_strategy, tab_score, tab_analytics, tab_chat = st.tabs(
-    [t("tab_data"), t("tab_models"), t("tab_strategy"), t("tab_score"), t("tab_analytics"), t("tab_chat")])
+tab_data, tab_models, tab_strategy, tab_pricing, tab_score, tab_analytics, tab_chat = st.tabs(
+    [t("tab_data"), t("tab_models"), t("tab_strategy"), t("tab_pricing"), t("tab_score"), t("tab_analytics"), t("tab_chat")])
 
 # ----------------------------------------------------------------------------
 # 3a. Data tab
@@ -1021,6 +1036,54 @@ with tab_analytics:
     ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels, rotation=45, ha="right"); ax.set_yticks(range(len(labels))); ax.set_yticklabels(labels)
     ax.set_title(tc("corr_title")); fig.colorbar(im, ax=ax, fraction=.04)
     st.pyplot(fig); plt.close(fig)
+
+# ----------------------------------------------------------------------------
+# Pricing and RAROC (after the scoring tab, so the last scored loan is available)
+# ----------------------------------------------------------------------------
+with tab_pricing:
+    a1, a2, a3, a4 = st.columns(4)
+    funding = a1.number_input(t("funding"), 0.0, 30.0, 7.0, 0.5) / 100
+    opcost = a2.number_input(t("opcost"), 0.0, 15.0, 2.0, 0.5) / 100
+    capital = a3.number_input(t("capital"), 1.0, 40.0, 10.0, 0.5) / 100
+    hurdle = a4.number_input(t("hurdle"), 0.0, 60.0, 15.0, 1.0) / 100
+
+    def price(pd_, rate):
+        """Minimum rate, yearly profit per unit lent after expected loss, and RAROC."""
+        margin = rate - funding - opcost - pd_ * lgd
+        return funding + opcost + pd_ * lgd + capital * hurdle, margin, margin / capital
+
+    book = model["X_test"].loc[accepted_mask, ["loan_amnt", "loan_int_rate"]].copy()
+    book["pd"] = gbt_probs[accepted_mask]
+    book["min_rate"], margin, _ = price(book["pd"], book["loan_int_rate"] / 100)
+    book["profit"] = margin * book["loan_amnt"]
+    book["under"] = book["loan_int_rate"] / 100 < book["min_rate"]
+    book["grade"] = df.loc[book.index, "loan_grade"]
+
+    st.subheader(t("p_port"))
+    m1, m2, m3 = st.columns(3)
+    m1.metric(t("p_profit"), f"${book['profit'].sum():,.0f}".replace("$-", "-$"))
+    m2.metric("RAROC", f"{book['profit'].sum() / (capital * book['loan_amnt'].sum()):.1%}")
+    m3.metric(t("p_under"), f"{book['under'].mean():.1%}")
+
+    by_grade = book.groupby("grade").agg(n=("pd", "size"), risk=("pd", "mean"), offered=("loan_int_rate", "mean"),
+                                         minimum=("min_rate", "mean"), profit=("profit", "sum"), lent=("loan_amnt", "sum"))
+    by_grade["raroc"] = by_grade["profit"] / (capital * by_grade["lent"])
+    heads = {"n": ("Loans", "Prêts", "القروض")[LI], "risk": "PD", "offered": t("p_offer"), "minimum": t("p_min"), "profit": t("p_profit"), "raroc": "RAROC"}
+    by_grade = by_grade[list(heads)].rename(columns=heads).rename_axis(COLS["loan_grade"][LI])
+    show_table(by_grade, {heads["n"]: "{:,}".format, "PD": PCT, heads["offered"]: "{:.2f}%".format,
+                          heads["minimum"]: PCT, heads["profit"]: lambda v: f"${v:,.0f}".replace("$-", "-$"), "RAROC": PCT}, index=True)
+
+    st.subheader(t("p_loan"))
+    if st.session_state.get("scored") and "pd_gbt" in globals():
+        minimum, _, raroc = price(pd_gbt, loan_int_rate / 100)
+        l1, l2, l3 = st.columns(3)
+        l1.metric(t("p_min"), f"{minimum:.2%}")
+        l2.metric(t("p_offer"), f"{loan_int_rate / 100:.2%}")
+        l3.metric("RAROC", f"{raroc:.1%}")
+    else:
+        st.info(t("p_first"))
+    st.caption(t("p_note"))
+
 
 # ----------------------------------------------------------------------------
 # 3e. AI assistant tab
