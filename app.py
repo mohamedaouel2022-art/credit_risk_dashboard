@@ -207,23 +207,10 @@ html { scroll-behavior: smooth; }
 .footer { text-align: center; color: @muted@; margin-top: 2.5rem; padding: 1rem; border-top: 1px solid @line@; font-size: .85rem; }
 .footer .sigtxt { font-family: 'Dancing Script', cursive; font-size: 1.25rem; font-weight: 700; color: @ink@; }
 /* ---------- theme polish ---------- */
-.hero .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.hero .chips span { color: #FFFFFF; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.28); border-radius: 12px; padding: 8px 14px; font-size: .8rem; }
-.hero .chips b { display: block; font-size: 1.25rem; font-weight: 800; }
-.stApp .hero h1::after { content: ""; display: block; width: 72px; height: 4px; margin-top: 10px; border-radius: 9px; background: linear-gradient(90deg, @a1@, @gold@); }
-[data-testid="stMain"] h2, [data-testid="stMain"] h3 { border-inline-start: 5px solid @a1@; padding-inline-start: 12px !important; padding-block: 0 !important; margin-block: .5rem .7rem; }
-.stApp [data-testid="stSidebar"] [data-testid="stTooltipIcon"] svg { stroke: #FFFFFF !important; }
-.stApp [data-testid="stSidebar"] [data-testid="stSelectbox"] svg, .stApp [data-testid="stSidebar"] [data-testid="stSelectbox"] svg * { color: #0B2545 !important; }
 .stTabs [role="tablist"] { background: #E7F1F2; border: 1px solid #D3E3E6; }
 .stTabs [data-testid="stTab"][aria-selected="true"] { background: linear-gradient(120deg, @ink@, @deep@ 55%, @a2@); box-shadow: 0 6px 16px rgba(0,168,143,.35); }
 .stTabs [data-testid="stTab"][aria-selected="false"]:hover { background: #FFFFFF; }
 [data-testid="stMetric"] { background: linear-gradient(150deg, #FFFFFF 55%, #E3F5F1); border: 1px solid #D3E3E6; border-left: 5px solid @a1@; }
-.stApp [data-testid="stSidebar"] { background: linear-gradient(180deg, @ink@ 0%, @deep@ 70%, #0F5F80 100%); border-right: 3px solid @a1@; }
-.stApp [data-testid="stSidebar"] * { color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF; }
-.stApp [data-testid="stSidebar"] [data-testid="stSelectbox"] div:not([data-testid="stWidgetLabel"] *):not([data-testid="stWidgetLabel"]),
-.stApp [data-testid="stSidebar"] [data-testid="stSelectbox"] input, .stApp [data-testid="stSidebar"] [data-testid="stSelectbox"] svg,
-.stApp [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] *:not(button):not(button *) { color: @ink@ !important; -webkit-text-fill-color: @ink@; }
-.stApp [data-testid="stSidebar"] h1 { border-bottom-color: @a1@; }
 /* ---------- ratings and motion ---------- */
 .ratings { display: flex; gap: 14px; flex-wrap: wrap; margin: .6rem 0; }
 .ratings span { min-width: 150px; padding: 12px 18px; border-radius: 16px; background: linear-gradient(130deg, @ink@, @deep@ 60%, @a2@); animation: rise .7s ease both; }
@@ -231,19 +218,14 @@ html { scroll-behavior: smooth; }
 .ratings b { font-size: 2rem; font-weight: 800; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-.stApp .hero { background-image: linear-gradient(120deg, @ink@, @deep@, #0F6F86, @deep@, @ink@); background-size: 300% 300%; animation: flow 12s ease-in-out infinite; }
-.hero .chips span { animation: rise .7s ease both; transition: transform .25s, background .25s; }
-.hero .chips span:nth-child(2) { animation-delay: .15s; }
-.hero .chips span:nth-child(3) { animation-delay: .3s; }
-.hero .chips span:hover { transform: translateY(-4px); background: rgba(255,255,255,.24); }
 .stTabs [data-testid="stTab"] { transition: transform .25s ease, background .25s ease, box-shadow .25s ease; }
 .stTabs [data-testid="stTab"]:hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgba(11,37,69,.16); }
 .stTabs [data-testid="stTab"][aria-selected="true"] { background-size: 220% 100%; animation: flow 5s ease infinite; }
 [role="tabpanel"] [data-testid="stMetric"], .tbl { animation: rise .6s ease both; }
 [data-testid="stMetric"] { transition: translate .25s ease, box-shadow .25s ease; }
 [data-testid="stMetric"]:hover { translate: 0 -5px; box-shadow: 0 12px 26px rgba(0,168,143,.25); }
-[data-testid="stSidebar"] [data-testid="stElementContainer"] { animation: rise .6s ease both; }
-@media (prefers-reduced-motion: reduce) { .stApp *, .stApp .hero { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .stApp * { animation: none !important; transition: none !important; } }
+.stApp [data-testid="stSidebar"] { background: linear-gradient(180deg, #FFFFFF, #EEF7F6); border-right: 1px solid #D3E3E6; }
 </style>
 """
 for k, v in T.items():
@@ -669,9 +651,7 @@ gbt_probs = model["gbt_probs"]
 st.markdown(f"""
 <div class="hero"><span class="pill">{t('pill')}</span>
 <h1>{t('title')}</h1>
-<p>{t('subtitle')}</p>
-<div class="chips"><span><b>{len(df):,}</b>{t('loans')}</span><span><b>{df['loan_status'].mean():.1%}</b>{t('default_rate')}</span>
-<span><b>{roc_auc_score(y_test, gbt_probs):.3f}</b>AUC</span></div></div>
+<p>{t('subtitle')}</p></div>
 """, unsafe_allow_html=True)
 
 tab_data, tab_analytics, tab_models, tab_strategy, tab_pricing, tab_score, tab_chat = st.tabs(
