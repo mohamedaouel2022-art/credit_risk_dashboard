@@ -190,27 +190,11 @@ _JS = r"""
     #cr-intro .enter {border:0;border-radius:12px;color:#fff;font-size:14px;letter-spacing:.02em;padding:12px 30px;background:linear-gradient(120deg,#13427A,#00A88F);box-shadow:0 8px 22px rgba(11,37,69,.22)}
     #cr-intro .enter:hover {background:linear-gradient(120deg,#0B2545,#0B8F7B)}
 
-    #cr-curtain {position:fixed;inset:0;z-index:2147483647;display:flex;pointer-events:none}
-    #cr-curtain i {flex:1;margin-right:-1px;transform:translateY(101%)}
-    /* pieces arrive one after another */
-    @keyframes cr-in {from{opacity:0;transform:translateY(26px) scale(.96);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
-    #cr-intro .globe,#cr-intro .n,#cr-intro .s,#cr-intro .ticker,#cr-intro .bar,#cr-intro .m,#cr-intro .enter {animation:cr-in .9s cubic-bezier(.2,.8,.2,1) backwards}
-    #cr-intro .n {animation-delay:.25s}
-    #cr-intro .s {animation-delay:.45s}
-    #cr-intro .ticker {animation-delay:.65s}
-    #cr-intro .bar,#cr-intro .m {animation-delay:.85s}
-    #cr-intro .enter {position:relative;overflow:hidden;min-width:170px;animation:cr-in .9s cubic-bezier(.2,.8,.2,1) 1.05s backwards,cr-pulse 2.2s ease-out 2s infinite}
-    #cr-intro .enter::after {content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;transform:skewX(-20deg);
-        background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:cr-shine 2.8s ease-in-out 2s infinite}
-    @keyframes cr-pulse {0%{box-shadow:0 0 0 0 rgba(0,168,143,.45)}70%,100%{box-shadow:0 0 0 14px rgba(0,168,143,0)}}
-    @keyframes cr-shine {45%,100%{left:120%}}
-    /* same moving shine as the dashboard banner title, in navy for the light background */
-    #cr-intro .n {
-        background:linear-gradient(100deg,#0B2545 0%,#0B2545 38%,rgba(11,37,69,.3) 50%,#0B2545 62%,#0B2545 100%);
-        background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-        animation:cr-in .9s cubic-bezier(.2,.8,.2,1) .25s backwards,cr-title 6s linear infinite}
-    #cr-intro .n span {background:none;color:inherit}
-    @keyframes cr-title {from{background-position:150% 0}to{background-position:-150% 0}}
+    /* moving shine on the title, like the dashboard banner; colours unchanged */
+    #cr-intro .n, #cr-intro .n span {-webkit-background-clip:text;background-clip:text;color:transparent;background-size:250% 100%,100% 100%;animation:cr-title 6s linear infinite}
+    #cr-intro .n {background-image:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%),linear-gradient(#0B2545,#0B2545)}
+    #cr-intro .n span {background-image:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%),linear-gradient(100deg,#13427A,#00A88F)}
+    @keyframes cr-title {from{background-position:150% 0,0 0}to{background-position:-150% 0,0 0}}
 
     @media(max-width:600px) {
         #cr-intro {gap:13px;padding:18px}
@@ -227,9 +211,8 @@ _JS = r"""
     @media(prefers-reduced-motion:reduce) {
         #cr-intro .bg,
         #cr-intro .ticker-track,
-        #cr-intro > *,
-        #cr-intro .enter,
-        #cr-intro .enter::after {animation:none}
+        #cr-intro .n,
+        #cr-intro .n span {animation:none}
     }
     </style>
 
@@ -466,38 +449,29 @@ _JS = r"""
         clearInterval(timer);
         if(reduced) {
             o.remove();
-            window.__crIntro=false;
             return;
         }
 
-        // Columns rise one by one, cover the intro, then lift to show the dashboard
+        // Columns rise one by one, wait, then leave one by one at the same pace
         const curtain=document.createElement("div");
         curtain.id="cr-curtain";
-        const colors=["#0B2545","#0E305A","#13427A","#0F5F80","#0B7B7F","#00A88F"];
-        colors.forEach(color=>{
+        curtain.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;pointer-events:none";
+        ["#0B2545","#0E305A","#13427A","#0F5F80","#0B7B7F","#00A88F"].forEach(color=>{
             const strip=document.createElement("i");
-            strip.style.background=color;
+            strip.style.cssText="flex:1;margin-right:-1px;transform:translateY(101%);background:"+color;
             curtain.appendChild(strip);
         });
-        o.appendChild(curtain);
         document.body.appendChild(curtain);
 
-        const play=(frames,wait)=>Promise.all([...curtain.children].map((strip,i)=>strip.animate(
-            frames,
-            {duration:600,delay:wait+i*90,easing:"cubic-bezier(.7,0,.2,1)",fill:"both"}
+        const move=(from,to,wait)=>Promise.all([...curtain.children].map((strip,i)=>strip.animate(
+            [{transform:from},{transform:to}],
+            {duration:600,delay:wait+i*90,easing:"cubic-bezier(.7,0,.2,1)",fill:"forwards"}
         ).finished));
 
-        play([{transform:"translateY(101%)"},{transform:"translateY(0)"}],0).then(()=>{
+        move("translateY(101%)","translateY(0)",0).then(()=>{
             o.remove();
-            // hold for half a second, then each column drifts up and fades
-            return play([
-                {transform:"translateY(0)",opacity:1},
-                {transform:"translateY(-12%)",opacity:0}
-            ],500);
-        }).then(()=>{
-            curtain.remove();
-            window.__crIntro=false;
-        });
+            return move("translateY(0)","translateY(-101%)",500);
+        }).then(()=>curtain.remove());
     }
 
     const timer=setInterval(()=>{
