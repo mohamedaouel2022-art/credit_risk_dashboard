@@ -207,6 +207,14 @@ _JS = r"""
         background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:cr-shine 2.8s ease-in-out 2s infinite}
     @keyframes cr-pulse {0%{box-shadow:0 0 0 0 rgba(0,168,143,.45)}70%,100%{box-shadow:0 0 0 14px rgba(0,168,143,0)}}
     @keyframes cr-shine {45%,100%{left:120%}}
+    /* same moving shine as the dashboard banner title, in navy for the light background */
+    #cr-intro .n {
+        background:linear-gradient(100deg,#0B2545 0%,#0B2545 38%,rgba(11,37,69,.3) 50%,#0B2545 62%,#0B2545 100%);
+        background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+        animation:cr-in .9s cubic-bezier(.2,.8,.2,1) .25s backwards,cr-title 6s linear infinite}
+    #cr-intro .n span {background:none;color:inherit}
+    @keyframes cr-title {from{background-position:150% 0}to{background-position:-150% 0}}
+
     @media(max-width:600px) {
         #cr-intro {gap:13px;padding:18px}
         #cr-intro .ticker {width:92vw}
