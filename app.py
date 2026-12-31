@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -194,6 +195,7 @@ html { scroll-behavior: smooth; }
 .stApp .tbl tbody tr:nth-child(even) td { background: #F8FAFD; }
 .stApp .tbl tbody tr:hover td { background: #E3F5F1; }
 .stApp .tbl tbody tr:last-child > * { border-bottom: 0; }
+.stApp [data-testid="stSidebar"] .stButton p { color: #FFFFFF !important; }
 .footer { text-align: center; color: @muted@; margin-top: 2.5rem; padding: 1rem; border-top: 1px solid @line@; font-size: .85rem; }
 .footer .sigtxt { font-family: 'Dancing Script', cursive; font-size: 1.25rem; font-weight: 700; color: @ink@; }
 </style>
@@ -447,6 +449,10 @@ def show_table(data, formats=None, index=False):
     st.markdown(f'<div class="tbl">{html}</div>', unsafe_allow_html=True)
 
 
+def cmap(*colors):
+    return LinearSegmentedColormap.from_list("theme", colors)
+
+
 ACCEPT_RATES = np.round(np.linspace(1.0, 0.05, 20), 2)  # 1.00, 0.95, ..., 0.05
 
 
@@ -635,7 +641,15 @@ with tab_models:
                                       (right, t("gbt"), gbt_labels, gbt_probs)]:
         with col:
             st.markdown(f"**{title}**")
-            st.code(classification_report(y_test, labels, target_names=names))
+            rep = classification_report(y_test, labels, target_names=names, output_dict=True)
+            accuracy = rep.pop("accuracy")
+            table = pd.DataFrame(rep).T
+            table.index = [t("cm_nd"), t("cm_d"), ("Macro average", "Moyenne macro", "المتوسط الكلي")[LI],
+                           ("Weighted average", "Moyenne pondérée", "المتوسط المرجّح")[LI]]
+            heads = [t("precision"), t("recall"), "F1", ("Loans", "Prêts", "القروض")[LI]]
+            table.columns = heads
+            show_table(table, {**{h: "{:.2f}".format for h in heads[:3]}, heads[3]: "{:,.0f}".format}, index=True)
+            st.caption(f'{("Accuracy", "Exactitude", "الدقة الإجمالية")[LI]}: {accuracy:.1%}')
             f1 = precision_recall_fscore_support(y_test, labels, average="macro")[2]
             m1, m2 = st.columns(2)
             m1.metric("Macro F1", f"{f1:.2f}")
@@ -811,7 +825,7 @@ with tab_models:
     for col, name, probs in [(left, "lr", lr_probs), (right, "gbt", gbt_probs)]:
         cm = confusion_matrix(y_test, (probs > cutoff).astype(int))
         fig, ax = plt.subplots(figsize=(5, 3.8))
-        ax.imshow(cm, cmap="Blues"); ax.grid(False)
+        ax.imshow(cm, cmap=cmap("#F4F7FB", TEAL, NAVY)); ax.grid(False)
         for i in range(2):
             for j in range(2):
                 ax.text(j, i, f"{cm[i, j]:,}", ha="center", va="center", fontsize=12, weight="bold",
@@ -969,7 +983,7 @@ with tab_analytics:
         st.subheader(t("heat_title"))
         pv = fdf.pivot_table(index="loan_grade", columns="loan_intent", values="loan_status", aggfunc="mean")
         fig, ax = plt.subplots(figsize=(9, 4.6))
-        im = ax.imshow(pv.values, cmap="RdYlGn_r", aspect="auto"); ax.grid(False)
+        im = ax.imshow(pv.values, cmap=cmap("#CDEFE8", "#FFE7A8", "#F29A9D"), aspect="auto"); ax.grid(False)
         ax.set_xticks(range(len(pv.columns))); ax.set_xticklabels([shape(pretty(c), str(c)) for c in pv.columns], rotation=30, ha="right")
         ax.set_yticks(range(len(pv.index))); ax.set_yticklabels(pv.index)
         for i in range(pv.shape[0]):
@@ -1002,7 +1016,7 @@ with tab_analytics:
     d1.metric(t("dq_missing"), f"{int(raw.isnull().sum().sum()):,}"); d2.metric(t("dq_removed"), f"{len(raw) - len(df):,}"); d3.metric(t("dq_dup"), f"{int(raw.duplicated().sum()):,}")
     corr = df.select_dtypes(include="number").corr()
     fig, ax = plt.subplots(figsize=(7.5, 5.5))
-    im = ax.imshow(corr.values, cmap="coolwarm", vmin=-1, vmax=1); ax.grid(False)
+    im = ax.imshow(corr.values, cmap=cmap(RED, "#FFFFFF", NAVY), vmin=-1, vmax=1); ax.grid(False)
     labels = [shape(feat_label(c), c) for c in corr.columns]
     ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels, rotation=45, ha="right"); ax.set_yticks(range(len(labels))); ax.set_yticklabels(labels)
     ax.set_title(tc("corr_title")); fig.colorbar(im, ax=ax, fraction=.04)
