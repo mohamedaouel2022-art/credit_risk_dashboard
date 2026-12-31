@@ -37,12 +37,12 @@ from sklearn.preprocessing import StandardScaler
 
 st.set_page_config(page_title="Credit Risk Dashboard", layout="wide", initial_sidebar_state="expanded")
 
-from intro import show_intro
+from intro import SALT, show_intro
 show_intro()
 
 THEMES = {
     "Classic Bank": dict(ink="#0B2545", muted="#5B6B82", deep="#13427A", mid="#13427A", a1="#00A88F", a2="#0B8F7B",
-        gold="#F5B400", red="#E5484D", line="#C9D3E0", glow="rgba(11,37,69,.18)", bg="#F4F7FB", card="#FFFFFF",
+        gold="#F5B400", red="#E5484D", line="#C9D3E0", glow="rgba(11,37,69,.18)", bg="url(" + SALT + ") repeat #F7F6F2", card="#FFFFFF",
         side="#FFFFFF", hero="linear-gradient(120deg,#0B2545 0%,#13427A 55%,#00A88F 120%)", orbs="none"),
 }
 for _t in THEMES.values():
