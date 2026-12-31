@@ -485,7 +485,7 @@ _JS = r"""
 
         const move=(from,to,wait)=>Promise.all([...curtain.children].map((strip,i)=>strip.animate(
             [{transform:from},{transform:to}],
-            {duration:600,delay:wait+i*90,easing:"cubic-bezier(.7,0,.2,1)",fill:"forwards"}
+            {duration:wait?1050:600,delay:wait+i*(wait?140:90),easing:"cubic-bezier(.7,0,.2,1)",fill:"forwards"}
         ).finished));
 
         move("translateY(101%)","translateY(0)",0).then(()=>{
