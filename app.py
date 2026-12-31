@@ -328,6 +328,9 @@ TR.update({
     "wi_amount": ("Loan amount change (%)", "Variation du montant (%)", "تغيّر مبلغ القرض (%)"),
     "wi_rate": ("Interest rate change (points)", "Variation du taux (points)", "تغيّر سعر الفائدة (نقاط)"),
     "wi_result": ("Default probability: {a:.1%} to {b:.1%} ({d:+.1f} points)", "Probabilité de défaut : {a:.1%} puis {b:.1%} ({d:+.1f} points)", "احتمال التعثر: {a:.1%} ثم {b:.1%} ({d:+.1f} نقطة)"),
+    "pred_bad": ("Predicted bad rate", "Taux de mauvais prêts prédit", "معدل القروض السيئة المتوقع"),
+    "pred_value": ("Predicted value", "Valeur prédite", "القيمة المتوقعة"),
+    "batch_skip": ("{n:,} rows skipped because of missing or invalid values", "{n:,} lignes ignorées (valeurs manquantes ou invalides)", "تم تجاهل {n:,} صف بسبب قيم ناقصة أو غير صالحة"),
     "batch_title": ("Batch scoring", "Évaluation par lot", "التقييم الدفعي"),
     "batch_help": ("Upload a CSV of applicants (same columns, loan_status not needed).", "Importez un CSV de demandeurs (mêmes colonnes, loan_status non requis).", "ارفع ملف CSV للمتقدمين (الأعمدة نفسها، ولا يلزم loan_status)."),
     "batch_dl": ("Download scored file", "Télécharger le fichier évalué", "تنزيل الملف المقيَّم"),
@@ -425,6 +428,7 @@ def clean_data(raw: pd.DataFrame) -> pd.DataFrame:
     df = df[~(df["person_age"] < 18)]                 # below lending age
     df["person_emp_length"] = df["person_emp_length"].fillna(df["person_emp_length"].median())
     df = df.dropna(subset=["loan_int_rate"])          # drop rows with no interest rate
+    df = df.replace([np.inf, -np.inf], np.nan).dropna(subset=REQUIRED_COLUMNS)  # models cannot use blanks
     return df.reset_index(drop=True)
 
 
@@ -810,7 +814,7 @@ with tab_strategy:
         return bad, n_acc * (1 - bad) * avg_amt - n_acc * bad * avg_amt, float(np.sum(p[accepted_mask] * lgd * model["loan_amnt_test"][accepted_mask]))
 
     b0, b1 = stress_numbers(gbt_probs), stress_numbers(probs_s)
-    for label, base_v, stress_v, fmt, inv in [(t("bad_rate"), b0[0], b1[0], "{:.1%}", True), (t("est_value"), b0[1], b1[1], "${:,.0f}", False),
+    for label, base_v, stress_v, fmt, inv in [(t("pred_bad"), b0[0], b1[0], "{:.1%}", True), (t("pred_value"), b0[1], b1[1], "${:,.0f}", False),
                                               (t("exp_loss"), b0[2], b1[2], "${:,.0f}", True)]:
         a, b = st.columns(2)
         a.metric(f"{label} - {t('base')}", fmt.format(base_v))
@@ -889,11 +893,16 @@ with tab_score:
             if absent:
                 st.error(t("missing", cols=", ".join(absent)))
             else:
-                if "loan_percent_income" not in b.columns:
-                    b["loan_percent_income"] = b["loan_amnt"] / b["person_income"]
+                ratio = b["loan_amnt"] / b["person_income"]
+                b["loan_percent_income"] = b["loan_percent_income"].fillna(ratio) if "loan_percent_income" in b.columns else ratio
                 feats = b.drop(columns=[c for c in ["loan_status"] if c in b.columns]).copy()
                 feats["person_emp_length"] = feats["person_emp_length"].fillna(df["person_emp_length"].median())
                 feats["loan_int_rate"] = feats["loan_int_rate"].fillna(df["loan_int_rate"].median())
+                feats = feats[REQUIRED_COLUMNS[:7] + REQUIRED_COLUMNS[8:]].replace([np.inf, -np.inf], np.nan)
+                ok = feats.notna().all(axis=1)
+                if not ok.all():
+                    st.warning(t("batch_skip", n=int((~ok).sum())))
+                    b, feats = b[ok].copy(), feats[ok]
                 Xb = one_hot(feats).reindex(columns=model["columns"], fill_value=0)
                 b["default_probability_gbt"] = model["gbt"].predict_proba(Xb)[:, 1]
                 b["default_probability_logistic"] = model["logistic"].predict_proba(Xb)[:, 1]
@@ -963,7 +972,7 @@ with tab_analytics:
 # ----------------------------------------------------------------------------
 # 3e. AI assistant tab
 # ----------------------------------------------------------------------------
-MODEL_NAME = "claude-haiku-5-5"   # fast and cheap; switch to "claude-sonnet-5-5" for deeper answers
+MODEL_NAME = "claude-haiku-5-5"   # fast and cheap; switch to "claude-sonnet-5-6" for deeper answers
 STARTERS = [t("starter1"), t("starter2"), t("starter3")]
 
 KB = {
@@ -1033,7 +1042,7 @@ def faq_answer(question, ctx):
     topics = [topic for score, topic in hits if score][:2]
     if not topics:
         return FAQ_FALLBACK[LI]
-    return "\\n\\n".join(KB[topic][LI].format(**ctx) for topic in topics)
+    return "\n\n".join(KB[topic][LI].format(**ctx) for topic in topics)
 
 with tab_chat:
     st.subheader(t("chat_title"))
