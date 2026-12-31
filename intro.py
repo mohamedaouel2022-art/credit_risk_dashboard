@@ -1,5 +1,26 @@
+import base64
+import io
 import json
+
+import matplotlib.image as mpimg
+import numpy as np
 import streamlit as st
+
+
+
+def _salt_tile(size=220):
+    """A still, grainy salt-white tile (fixed seed, so it never changes)."""
+    rng = np.random.default_rng(7)
+    rgb = np.array([247, 246, 242]) + rng.normal(0, 3.2, (size, size, 1))
+    pick = rng.random((size, size))
+    rgb[pick < .035] -= 20          # darker specks
+    rgb[pick > .965] = 255          # bright salt crystals
+    buf = io.BytesIO()
+    mpimg.imsave(buf, np.clip(rgb, 0, 255).astype(np.uint8), format="png")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+SALT = _salt_tile()
 
 _JS = r"""
 (() => {
@@ -23,7 +44,7 @@ _JS = r"""
         padding:30px;
         text-align:center;
         overflow:hidden;
-        background:#F4F7FB;
+        background:url(__SALT__) repeat #F7F6F2;
         font-family:Inter,Arial,sans-serif;
         opacity:1;
         transition:opacity .7s ease;
@@ -36,8 +57,7 @@ _JS = r"""
         pointer-events:none;
         background:
           radial-gradient(circle at 20% 25%,rgba(0,168,143,.15),transparent 38%),
-          radial-gradient(circle at 80% 75%,rgba(245,180,0,.10),transparent 35%),
-          #F4F7FB;
+          radial-gradient(circle at 80% 75%,rgba(245,180,0,.10),transparent 35%);
         animation:cr-drift 24s ease-in-out infinite alternate;
     }
 
@@ -535,7 +555,7 @@ def show_intro():
     st.container(key="cr_intro_frame").iframe(
         "<script>"
         "const s=parent.document.createElement('script');"
-        "s.textContent=" + json.dumps(_JS).replace("</", "<\\/") + ";"
+        "s.textContent=" + json.dumps(_JS.replace("__SALT__", SALT)).replace("</", "<\\/") + ";"
         "parent.document.body.appendChild(s);"
         "</script>",
         height=1,
