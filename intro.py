@@ -1,5 +1,5 @@
 import json
-import streamlit.components.v1 as components
+import streamlit as st
 
 _JS = r"""
 (() => {
@@ -495,11 +495,11 @@ _JS = r"""
 
 
 def show_intro():
-    components.html(
+    st.iframe(
         "<script>"
         "const s=parent.document.createElement('script');"
         "s.textContent=" + json.dumps(_JS).replace("</", "<\\/") + ";"
         "parent.document.body.appendChild(s);"
         "</script>",
-        height=0,
+        height="content",
     )
