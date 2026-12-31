@@ -53,9 +53,12 @@ plt.rcParams.update({
     "axes.prop_cycle": plt.cycler(color=[T["deep"], T["a2"], GOLD, RED]),
     "axes.spines.top": False, "axes.spines.right": False,
     "axes.edgecolor": T["line"], "axes.labelcolor": NAVY, "axes.titleweight": "bold",
-    "axes.titlecolor": NAVY, "xtick.color": T["muted"], "ytick.color": T["muted"],
-    "grid.color": T["line"], "grid.alpha": .6, "axes.grid": True, "figure.facecolor": "none",
-    "axes.facecolor": "none", "savefig.transparent": True, "font.size": 10, "legend.frameon": False,
+    "axes.titlecolor": NAVY, "xtick.color": NAVY, "ytick.color": NAVY,
+    "grid.color": T["line"], "grid.alpha": .85, "axes.grid": True, "figure.facecolor": "none",
+    "axes.facecolor": "none", "savefig.transparent": True, "font.size": 11, "legend.frameon": False,
+    # slightly bolder lines and text
+    "lines.linewidth": 2.3, "lines.markersize": 7, "font.weight": "medium", "axes.labelweight": "semibold",
+    "axes.linewidth": 1.3, "grid.linewidth": 1.0, "savefig.dpi": 150,
 })
 
 CSS = """
@@ -196,6 +199,7 @@ html { scroll-behavior: smooth; }
 .stApp .tbl tbody tr:hover td { background: #E3F5F1; }
 .stApp .tbl tbody tr:last-child > * { border-bottom: 0; }
 .stApp [data-testid="stSidebar"] .stButton p { color: #FFFFFF !important; }
+/* charts: solid white cards, drawn above the floating dots */
 .footer { text-align: center; color: @muted@; margin-top: 2.5rem; padding: 1rem; border-top: 1px solid @line@; font-size: .85rem; }
 .footer .sigtxt { font-family: 'Dancing Script', cursive; font-size: 1.25rem; font-weight: 700; color: @ink@; }
 </style>
@@ -721,7 +725,7 @@ with tab_strategy:
     left, right = st.columns(2)
     with left:
         fig, ax = plt.subplots(figsize=(6, 4))
-        ax.plot(strat_df["Acceptance Rate"], strat_df["Bad Rate"], color=RED, lw=2.5)
+        ax.plot(strat_df["Acceptance Rate"], strat_df["Bad Rate"], color=RED, lw=3)
         ax.axvline(accept_rate, color=GOLD, linestyle="--", lw=2)
         ax.set_title(tc("acc_bad_title"))
         ax.set_xlabel(tc("accept"))
@@ -731,7 +735,7 @@ with tab_strategy:
         plt.close(fig)
     with right:
         fig, ax = plt.subplots(figsize=(6, 4))
-        ax.plot(strat_df["Acceptance Rate"], strat_df["Estimated Value"], color=TEAL, lw=2.5)
+        ax.plot(strat_df["Acceptance Rate"], strat_df["Estimated Value"], color=TEAL, lw=3)
         ax.axvline(accept_rate, color=GOLD, linestyle="--", lw=2)
         ax.set_title(tc("value_title"))
         ax.set_xlabel(tc("accept"))
@@ -819,8 +823,8 @@ def make_pdf():
         fig.text(.08, .04, "Mohamed AOUEL - Credit Risk Dashboard", fontsize=9, color=T["muted"])
         pdf.savefig(fig); plt.close(fig)
         fig, axes = plt.subplots(2, 1, figsize=(8.27, 11.69), facecolor="white")
-        axes[0].plot(strat_df["Acceptance Rate"], strat_df["Bad Rate"], color=RED, lw=2.5); axes[0].set_title("Acceptance and bad rates")
-        axes[1].plot(strat_df["Acceptance Rate"], strat_df["Estimated Value"], color=TEAL, lw=2.5); axes[1].set_title("Estimated value by acceptance rate")
+        axes[0].plot(strat_df["Acceptance Rate"], strat_df["Bad Rate"], color=RED, lw=3); axes[0].set_title("Acceptance and bad rates")
+        axes[1].plot(strat_df["Acceptance Rate"], strat_df["Estimated Value"], color=TEAL, lw=3); axes[1].set_title("Estimated value by acceptance rate")
         for ax in axes:
             ax.set_xlabel("Acceptance rate"); ax.axvline(accept_rate, color=GOLD, ls="--")
         pdf.savefig(fig); plt.close(fig)
@@ -856,7 +860,7 @@ with tab_models:
         fig, ax = plt.subplots(figsize=(6, 4.5))
         for probs, name in [(lr_probs, "lr"), (gbt_probs, "gbt")]:
             prec, rec, _ = precision_recall_curve(y_test, probs)
-            ax.plot(rec, prec, label=tc(name), lw=2)
+            ax.plot(rec, prec, label=tc(name), lw=2.6)
         ax.set_title(tc("pr_title")); ax.set_xlabel(tc("recall")); ax.set_ylabel(tc("precision")); ax.legend()
         st.pyplot(fig); plt.close(fig)
     with right:
@@ -897,7 +901,7 @@ with tab_strategy:
     best_i = int(totals.argmin())
     st.success(t("best_cutoff", c=cuts[best_i], cost=totals[best_i]))
     fig, ax = plt.subplots(figsize=(8, 3.6))
-    ax.plot(cuts, totals, color=NAVY, lw=2.5); ax.scatter([cuts[best_i]], [totals[best_i]], color=GOLD, s=90, zorder=3)
+    ax.plot(cuts, totals, color=NAVY, lw=3); ax.scatter([cuts[best_i]], [totals[best_i]], color=GOLD, s=90, zorder=3)
     ax.set_title(tc("cost_chart")); ax.set_xlabel(tc("cutoff_x"))
     st.pyplot(fig); plt.close(fig)
 
