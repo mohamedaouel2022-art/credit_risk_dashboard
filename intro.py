@@ -182,6 +182,14 @@ _JS = r"""
         transform:translateY(-2px);
     }
 
+    #cr-intro .n {font-weight:800;letter-spacing:-.02em}
+    #cr-intro .n span {font-style:normal;background:linear-gradient(100deg,#13427A,#00A88F);-webkit-background-clip:text;background-clip:text;color:transparent}
+    #cr-intro .s {color:#5B6B82;font-size:clamp(.9rem,1.4vw,1.08rem)}
+    #cr-intro .bar {border-radius:999px;overflow:hidden;height:5px;width:min(420px,76vw);background:#DCE4EF}
+    #cr-intro .m {text-transform:none;letter-spacing:.02em;font-size:13px}
+    #cr-intro .enter {border:0;border-radius:12px;color:#fff;font-size:14px;letter-spacing:.02em;padding:12px 30px;background:linear-gradient(120deg,#13427A,#00A88F);box-shadow:0 8px 22px rgba(11,37,69,.22)}
+    #cr-intro .enter:hover {background:linear-gradient(120deg,#0B2545,#0B8F7B)}
+
     @media(max-width:600px) {
         #cr-intro {gap:13px;padding:18px}
         #cr-intro .ticker {width:92vw}
@@ -216,7 +224,7 @@ _JS = r"""
                 <span>Credit Scoring</span>
                 <span>Default Probability</span>
                 <span>Logistic Regression</span>
-                <span>XGBoost</span>
+                <span>Gradient Boosting</span>
                 <span>Risk Segmentation</span>
                 <span>Model Performance</span>
                 <span>Loan Decision Support</span>
@@ -225,7 +233,7 @@ _JS = r"""
                 <span>Credit Scoring</span>
                 <span>Default Probability</span>
                 <span>Logistic Regression</span>
-                <span>XGBoost</span>
+                <span>Gradient Boosting</span>
                 <span>Risk Segmentation</span>
                 <span>Model Performance</span>
                 <span>Loan Decision Support</span>
@@ -235,7 +243,7 @@ _JS = r"""
 
     <div class="bar"><i></i></div>
     <div class="m">Initializing dashboard...</div>
-    <button class="enter">ENTER →</button>
+    <button class="enter">Open dashboard</button>
     `;
 
     document.body.appendChild(o);
@@ -319,7 +327,7 @@ _JS = r"""
             dot(
                 C+r*Math.cos(a),
                 C+r*Math.sin(a),
-                5,
+                8,
                 color
             );
             c.shadowBlur=0;
@@ -378,7 +386,7 @@ _JS = r"""
 
             n.fillStyle="rgba(0,168,143,.75)";
             n.beginPath();
-            n.arc(p.x,p.y,2,0,Math.PI*2);
+            n.arc(p.x,p.y,3,0,Math.PI*2);
             n.fill();
 
             for(let j=i+1;j<particles.length;j++) {
@@ -495,11 +503,13 @@ _JS = r"""
 
 
 def show_intro():
-    st.iframe(
+    # The frame only runs a script, so take its container out of the page layout.
+    st.html("<style>.st-key-cr_intro_frame{position:absolute;width:0;height:0;overflow:hidden}</style>")
+    st.container(key="cr_intro_frame").iframe(
         "<script>"
         "const s=parent.document.createElement('script');"
         "s.textContent=" + json.dumps(_JS).replace("</", "<\\/") + ";"
         "parent.document.body.appendChild(s);"
         "</script>",
-        height="content",
+        height=1,
     )
