@@ -200,8 +200,50 @@ html { scroll-behavior: smooth; }
 .stApp .tbl tbody tr:last-child > * { border-bottom: 0; }
 .stApp [data-testid="stSidebar"] .stButton p { color: #FFFFFF !important; }
 /* charts: solid white cards, drawn above the floating dots */
+.stApp .stButton button p, .stApp .stButton button, .stApp [data-testid="stFormSubmitButton"] button, .stApp [data-testid="stFormSubmitButton"] button p,
+.stApp [data-testid="stDownloadButton"] button, .stApp [data-testid="stDownloadButton"] button p,
+.stApp [data-testid="stFileUploaderDropzone"] button, .stApp [data-testid="stFileUploaderDropzone"] button * { color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; }
+.stApp [data-testid="stMainBlockContainer"] { padding-bottom: 1.5rem !important; }
 .footer { text-align: center; color: @muted@; margin-top: 2.5rem; padding: 1rem; border-top: 1px solid @line@; font-size: .85rem; }
 .footer .sigtxt { font-family: 'Dancing Script', cursive; font-size: 1.25rem; font-weight: 700; color: @ink@; }
+/* ---------- theme polish ---------- */
+.hero .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.hero .chips span { color: #FFFFFF; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.28); border-radius: 12px; padding: 8px 14px; font-size: .8rem; }
+.hero .chips b { display: block; font-size: 1.25rem; font-weight: 800; }
+.stApp .hero h1::after { content: ""; display: block; width: 72px; height: 4px; margin-top: 10px; border-radius: 9px; background: linear-gradient(90deg, @a1@, @gold@); }
+[data-testid="stMain"] h2, [data-testid="stMain"] h3 { border-inline-start: 5px solid @a1@; padding-inline-start: 12px !important; padding-block: 0 !important; margin-block: .5rem .7rem; }
+.stApp [data-testid="stSidebar"] [data-testid="stTooltipIcon"] svg { stroke: #FFFFFF !important; }
+.stApp [data-testid="stSidebar"] [data-testid="stSelectbox"] svg, .stApp [data-testid="stSidebar"] [data-testid="stSelectbox"] svg * { color: #0B2545 !important; }
+.stTabs [role="tablist"] { background: #E7F1F2; border: 1px solid #D3E3E6; }
+.stTabs [data-testid="stTab"][aria-selected="true"] { background: linear-gradient(120deg, @ink@, @deep@ 55%, @a2@); box-shadow: 0 6px 16px rgba(0,168,143,.35); }
+.stTabs [data-testid="stTab"][aria-selected="false"]:hover { background: #FFFFFF; }
+[data-testid="stMetric"] { background: linear-gradient(150deg, #FFFFFF 55%, #E3F5F1); border: 1px solid #D3E3E6; border-left: 5px solid @a1@; }
+.stApp [data-testid="stSidebar"] { background: linear-gradient(180deg, @ink@ 0%, @deep@ 70%, #0F5F80 100%); border-right: 3px solid @a1@; }
+.stApp [data-testid="stSidebar"] * { color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF; }
+.stApp [data-testid="stSidebar"] [data-testid="stSelectbox"] div:not([data-testid="stWidgetLabel"] *):not([data-testid="stWidgetLabel"]),
+.stApp [data-testid="stSidebar"] [data-testid="stSelectbox"] input, .stApp [data-testid="stSidebar"] [data-testid="stSelectbox"] svg,
+.stApp [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] *:not(button):not(button *) { color: @ink@ !important; -webkit-text-fill-color: @ink@; }
+.stApp [data-testid="stSidebar"] h1 { border-bottom-color: @a1@; }
+/* ---------- ratings and motion ---------- */
+.ratings { display: flex; gap: 14px; flex-wrap: wrap; margin: .6rem 0; }
+.ratings span { min-width: 150px; padding: 12px 18px; border-radius: 16px; background: linear-gradient(130deg, @ink@, @deep@ 60%, @a2@); animation: rise .7s ease both; }
+.stApp .ratings small, .stApp .ratings b { color: #FFFFFF; display: block; }
+.ratings b { font-size: 2rem; font-weight: 800; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.stApp .hero { background-image: linear-gradient(120deg, @ink@, @deep@, #0F6F86, @deep@, @ink@); background-size: 300% 300%; animation: flow 12s ease-in-out infinite; }
+.hero .chips span { animation: rise .7s ease both; transition: transform .25s, background .25s; }
+.hero .chips span:nth-child(2) { animation-delay: .15s; }
+.hero .chips span:nth-child(3) { animation-delay: .3s; }
+.hero .chips span:hover { transform: translateY(-4px); background: rgba(255,255,255,.24); }
+.stTabs [data-testid="stTab"] { transition: transform .25s ease, background .25s ease, box-shadow .25s ease; }
+.stTabs [data-testid="stTab"]:hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgba(11,37,69,.16); }
+.stTabs [data-testid="stTab"][aria-selected="true"] { background-size: 220% 100%; animation: flow 5s ease infinite; }
+[role="tabpanel"] [data-testid="stMetric"], .tbl { animation: rise .6s ease both; }
+[data-testid="stMetric"] { transition: translate .25s ease, box-shadow .25s ease; }
+[data-testid="stMetric"]:hover { translate: 0 -5px; box-shadow: 0 12px 26px rgba(0,168,143,.25); }
+[data-testid="stSidebar"] [data-testid="stElementContainer"] { animation: rise .6s ease both; }
+@media (prefers-reduced-motion: reduce) { .stApp *, .stApp .hero { animation: none !important; transition: none !important; } }
 </style>
 """
 for k, v in T.items():
@@ -472,6 +514,20 @@ def cmap(*colors):
     return LinearSegmentedColormap.from_list("theme", colors)
 
 
+# Indicative mapping of a one-year default probability to agency-style letters (not an agency rating)
+RATINGS = [(.0001, "AAA", "Aaa"), (.0005, "AA", "Aa"), (.001, "A", "A"), (.005, "BBB", "Baa"),
+           (.02, "BB", "Ba"), (.10, "B", "B"), (.50, "CCC", "Caa"), (1.0, "CC/C", "Ca/C")]
+
+
+def rating(p):
+    return next((sp, moody) for limit, sp, moody in RATINGS if p <= limit)
+
+
+RATING_NOTE = ("Indicative S&P-style and Moody's-style letters mapped from the model's default probability with simplified cut-offs. They are not agency ratings.",
+               "Lettres indicatives de style S&P et Moody's, déduites de la probabilité de défaut avec des seuils simplifiés. Ce ne sont pas des notations d'agence.",
+               "رموز استرشادية على نمط S&P وMoody's مستنتجة من احتمال التعثر بحدود مبسطة، وليست تصنيفات من الوكالات.")
+
+
 ACCEPT_RATES = np.round(np.linspace(1.0, 0.05, 20), 2)  # 1.00, 0.95, ..., 0.05
 
 
@@ -613,11 +669,13 @@ gbt_probs = model["gbt_probs"]
 st.markdown(f"""
 <div class="hero"><span class="pill">{t('pill')}</span>
 <h1>{t('title')}</h1>
-<p>{t('subtitle')}</p></div>
+<p>{t('subtitle')}</p>
+<div class="chips"><span><b>{len(df):,}</b>{t('loans')}</span><span><b>{df['loan_status'].mean():.1%}</b>{t('default_rate')}</span>
+<span><b>{roc_auc_score(y_test, gbt_probs):.3f}</b>AUC</span></div></div>
 """, unsafe_allow_html=True)
 
-tab_data, tab_models, tab_strategy, tab_pricing, tab_score, tab_analytics, tab_chat = st.tabs(
-    [t("tab_data"), t("tab_models"), t("tab_strategy"), t("tab_pricing"), t("tab_score"), t("tab_analytics"), t("tab_chat")])
+tab_data, tab_analytics, tab_models, tab_strategy, tab_pricing, tab_score, tab_chat = st.tabs(
+    [t("tab_data"), t("tab_analytics"), t("tab_models"), t("tab_strategy"), t("tab_pricing"), t("tab_score"), t("tab_chat")])
 
 # ----------------------------------------------------------------------------
 # 3a. Data tab
@@ -799,6 +857,10 @@ with tab_score:
                     f'<small>{t("decision_sub", p=pd_gbt, thr=threshold)}</small></div>',
                     unsafe_allow_html=True)
         st.caption(t("score_caption", thr=threshold))
+        sp, moody = rating(pd_gbt)
+        st.markdown(f'<div class="ratings"><span><small>S&amp;P style</small><b>{sp}</b></span>'
+                    f'<span><small>Moody\'s style</small><b>{moody}</b></span></div>', unsafe_allow_html=True)
+        st.caption(RATING_NOTE[LI])
 
 
 # ----------------------------------------------------------------------------
@@ -1076,6 +1138,17 @@ with tab_pricing:
     by_grade = by_grade[list(heads)].rename(columns=heads).rename_axis(COLS["loan_grade"][LI])
     show_table(by_grade, {heads["n"]: "{:,}".format, "PD": PCT, heads["offered"]: "{:.2f}%".format,
                           heads["minimum"]: PCT, heads["profit"]: lambda v: f"${v:,.0f}".replace("$-", "-$"), "RAROC": PCT}, index=True)
+
+    st.subheader(("Rating distribution", "Répartition par notation", "التوزيع حسب التصنيف")[LI])
+    letters = book["pd"].map(lambda p: rating(p)[0])
+    rows = []
+    for _, sp, moody in RATINGS:
+        part = book[letters == sp]
+        if len(part):
+            rows.append((sp, moody, len(part), part["pd"].mean(), (part["pd"] * lgd * part["loan_amnt"]).sum()))
+    heads = ["S&P", "Moody's", ("Loans", "Prêts", "القروض")[LI], "PD", t("exp_loss")]
+    show_table(pd.DataFrame(rows, columns=heads), {heads[2]: "{:,}".format, "PD": PCT, heads[4]: MONEY})
+    st.caption(RATING_NOTE[LI])
 
     st.subheader(t("p_loan"))
     if st.session_state.get("scored") and "pd_gbt" in globals():
@@ -1364,4 +1437,6 @@ FX_JS = r"""
 })();
 </script>
 """
-st.iframe(FX_JS.replace("__FXOFF__", "false" if fx_on else "true"), height="content")
+# The frame only runs the effects script, so take its container out of the page layout.
+st.html("<style>.st-key-cr_fx_frame{position:absolute;width:0;height:0;overflow:hidden}</style>")
+st.container(key="cr_fx_frame").iframe(FX_JS.replace("__FXOFF__", "false" if fx_on else "true"), height=1)
